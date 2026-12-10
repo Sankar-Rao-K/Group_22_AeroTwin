@@ -78,3 +78,4 @@ The brief asks for a React app with a 3D canvas that shows the blade and later c
 - Node counts and memory in the table: nodes × 101 time levels × 8 bytes.
 - 3D stability limit: Δx² / (6·α) with Δx = 2 mm and α = 4.88 × 10⁻⁶ m²/s gives 0.137 s.
 - Default plate at 10 s: 101 time levels on a 26 × 51 grid, and zero variation along y.
+ 

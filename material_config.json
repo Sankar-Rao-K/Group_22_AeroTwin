@@ -1,0 +1,36 @@
+{
+  "status": "provisional",
+  "material": {
+    "name": "to be chosen (see docs/material_candidates.md)",
+    "thermal_conductivity": 20.0,
+    "density": 8200.0,
+    "specific_heat_capacity": 500.0,
+    "reference_temperature_C": null,
+    "source": "",
+    "units": {
+      "thermal_conductivity": "W/(m K)",
+      "density": "kg/m^3",
+      "specific_heat_capacity": "J/(kg K)"
+    }
+  },
+  "geometry": {
+    "length": 0.1,
+    "width": 0.05,
+    "units": "m"
+  },
+  "conditions": {
+    "initial_temperature": 300.0,
+    "hot_boundary_temperature": 800.0,
+    "heating_ramp_seconds": 1.0,
+    "cold_boundary_temperature": 300.0,
+    "left_boundary": "heating_ramp",
+    "right_boundary": "fixed_cold",
+    "top_boundary": "insulated",
+    "bottom_boundary": "insulated",
+    "units": "K, s"
+  },
+  "simulation": {
+    "duration": 10.0,
+    "units": "s"
+  }
+}

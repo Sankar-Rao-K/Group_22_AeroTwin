@@ -1,9 +1,10 @@
-"""Structured grids and the shared row rule (Shankar, 11 Dec 2026).
+"""Structured grids, the shared row rule and 3D node IDs (Shankar, 11-12 Dec 2026).
 
 Conventions (docs/conventions.md):
   * input order (x, y, t): time last
   * arrays stored as (t, x) or (t, y, x): x changes fastest
   * flattened row (2D) = (n * ny + j) * nx + i
+  * 3D node id = i + nx * (j + ny * k)
 """
 
 from __future__ import annotations
@@ -52,3 +53,34 @@ def space_time_points(x, t, y=None) -> np.ndarray:
         return np.column_stack((X.ravel(), T.ravel()))
     T, Y, X = np.meshgrid(t, y, x, indexing="ij")
     return np.column_stack((X.ravel(), Y.ravel(), T.ravel()))
+
+
+# --------------------------------------------------------------------------- 3D (Day 3)
+
+def node_id(i, j, k, nx: int, ny: int):
+    """3D node ID from (i, j, k): id = i + nx * (j + ny * k), x fastest (docs/conventions.md)."""
+    return np.asarray(i) + nx * (np.asarray(j) + ny * np.asarray(k))
+
+
+def ijk(node, nx: int, ny: int):
+    """Inverse of node_id: returns (i, j, k)."""
+    node = np.asarray(node)
+    return node % nx, (node // nx) % ny, node // (nx * ny)
+
+
+def box_grid(extent, shape) -> np.ndarray:
+    """(nz * ny * nx, 3) points in (x, y, z) order with x fastest.
+
+    extent = (length_x, length_y, length_z) in metres, shape = (nx, ny, nz).
+    Row number of point (i, j, k) equals node_id(i, j, k, nx, ny).
+    """
+    if len(extent) != 3 or len(shape) != 3:
+        raise ValueError("extent and shape need three values each")
+    xs = [axis(e, n) for e, n in zip(extent, shape)]
+    Z, Y, X = np.meshgrid(xs[2], xs[1], xs[0], indexing="ij")
+    return np.column_stack((X.ravel(), Y.ravel(), Z.ravel()))
+
+
+def memory_bytes(nodes: int, time_levels_count: int, bytes_per_value: int = 8) -> int:
+    """Memory for one stored field: nodes x time levels x bytes per value."""
+    return int(nodes) * int(time_levels_count) * bytes_per_value

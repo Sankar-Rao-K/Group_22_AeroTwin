@@ -1,0 +1,47 @@
+{
+  "config": {
+    "status": "historical_provisional_test_fixture",
+    "material": {
+      "name": "Illustrative engineering material",
+      "thermal_conductivity": 20,
+      "density": 8200,
+      "specific_heat_capacity": 500
+    },
+    "geometry": {
+      "length": 0.1,
+      "width": 0.05
+    },
+    "conditions": {
+      "initial_temperature": 300,
+      "hot_boundary_temperature": 800,
+      "cold_boundary_temperature": 300,
+      "heating_ramp_seconds": 1,
+      "top_boundary": "insulated",
+      "bottom_boundary": "insulated"
+    },
+    "simulation": {
+      "duration": 10
+    }
+  },
+  "alpha_m2_s": 4.878048780487805e-06,
+  "nx": 51,
+  "dt_1d_s": 0.1,
+  "shape_1d": [
+    101,
+    51
+  ],
+  "validation": {
+    "1d": {
+      "mae_K": 0.00025278334115508934,
+      "rmse_K": 0.0002836588415811298,
+      "max_error_K": 0.0004051458630556226
+    },
+    "1d_refined": {
+      "mae_K": 6.381667245164809e-05,
+      "rmse_K": 7.124189169113432e-05,
+      "max_error_K": 0.00010125375246161639
+    }
+  },
+  "method": "FTCS; uniform heating; numerical reference",
+  "fixture_mode": true
+}

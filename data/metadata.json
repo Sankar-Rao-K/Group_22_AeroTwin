@@ -40,8 +40,66 @@
       "mae_K": 6.381667245164809e-05,
       "rmse_K": 7.124189169113432e-05,
       "max_error_K": 0.00010125375246161639
+    },
+    "2d": {
+      "mae_K": 0.0006521839949676512,
+      "rmse_K": 0.0008100614682890791,
+      "max_error_K": 0.0016056572637239697
     }
   },
-  "method": "FTCS; uniform heating; numerical reference",
-  "fixture_mode": true
+  "method": "FTCS; reflected ghosts on insulated boundaries; numerical reference",
+  "fixture_mode": true,
+  "ny": 26,
+  "dt_2d_s": 0.1,
+  "shape_2d": [
+    101,
+    26,
+    51
+  ],
+  "cases_2d": {
+    "default": {
+      "file": "reference_2d_default.npz",
+      "sample": "reference_2d_default_sample.csv",
+      "shape": [
+        101,
+        26,
+        51
+      ],
+      "min_K": 300.0,
+      "max_K": 800.0,
+      "max_y_spread_K": 0.0,
+      "max_symmetry_error_K": 0.0,
+      "heated_node_count": 26,
+      "heated_node_y_range_m": [
+        0.0,
+        0.05
+      ],
+      "partial_config": null
+    },
+    "partial": {
+      "file": "reference_2d_partial.npz",
+      "sample": "reference_2d_partial_sample.csv",
+      "shape": [
+        101,
+        26,
+        51
+      ],
+      "min_K": 300.0,
+      "max_K": 800.0,
+      "max_y_spread_K": 499.99997017054403,
+      "max_symmetry_error_K": 0.0,
+      "heated_node_count": 10,
+      "heated_node_y_range_m": [
+        0.016,
+        0.034
+      ],
+      "partial_config": {
+        "status": "proposed_pending_ritika_approval",
+        "heated_y_min_m": 0.015,
+        "heated_y_max_m": 0.035,
+        "unheated_left_boundary": "insulated",
+        "source": "Week 1 team plan, Ritika Day 5 example; exact limits pending agreement"
+      }
+    }
+  }
 }

@@ -15,5 +15,12 @@ body { margin: 0; }
 .header { padding: 14px 22px; border-bottom: 1px solid var(--border); }
 .header h1 { margin: 0; font-size: 1.4rem; }
 .header p { margin: 2px 0 0; color: var(--muted); font-size: 0.9rem; }
-.viewer { height: 560px; margin: 14px 22px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.viewer { position: relative; height: 560px; margin: 14px 22px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
 .footer { padding: 0 22px 14px; color: var(--muted); font-size: 0.8rem; }
+.geometry-label {
+  position: absolute; top: 12px; left: 12px; max-width: 470px;
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 8px 12px; border-radius: 8px;
+  background: rgba(15, 23, 42, 0.85); color: var(--text); font-size: 0.78rem;
+}
+.geometry-label strong { font-size: 0.85rem; }

@@ -7,8 +7,8 @@ Vertex order is fixed, so temperature arrays can line up with it later:
     side vertex (outline point i, span station k) -> k * N + i      (N outline points)
     then the root-cap centre (index N * n_span), then the tip-cap centre (N * n_span + 1).
 
-Today it is tested on a rectangle (a box), because the true outline is Ritika's NACA profile on
-her branch. After the merge, build_blade() is just extrude_profile(naca4_profile(...), span).
+Tested on a rectangle (a box). The real blade is built from Ritika's NACA outline by
+src/geometry/build_blade.py (Day 5).
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
-# NOT the blade size: a box to test the pipeline and the viewer (mm in the viewer, m here).
+# NOT the blade size: a box for the tests (m).
 PLACEHOLDER = {"chord": 0.040, "thickness": 0.008, "span": 0.060}
 
 
@@ -91,14 +91,5 @@ def export_mesh(vertices, faces, path, scale: float = 1.0) -> Path:
     return path
 
 
-def main():
-    """Export the placeholder box for the viewer: dashboard/public/models/placeholder_box.stl (mm)."""
-    p = PLACEHOLDER
-    v, f = extrude_profile(rectangle_outline(p["chord"], p["thickness"]), p["span"])
-    out = Path(__file__).resolve().parents[2] / "dashboard" / "public" / "models" / "placeholder_box.stl"
-    export_mesh(v, f, out, scale=1000.0)
-    print(out, mesh_checks(v, f))
-
-
 if __name__ == "__main__":
-    main()
+    raise SystemExit("The viewer's mesh is built by: python -m src.geometry.build_blade")

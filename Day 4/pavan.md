@@ -29,8 +29,9 @@ It is untrained: the numbers it gives today mean nothing, only the shapes and un
 - the same seed gives the same network; a wrong input width raises an error
 - 10,000 points take well under a second on CPU
 
-**Branch fixes.** My Day 3 log said I had removed `README.md` and added `.gitignore`. The upload only contained four
-files, so neither happened, and the merged `Readme.md` wasn't uploaded either. This commit does all three.
+**Branch fixes (corrected 15 Dec).** My Day 3 log said I had removed `README.md` and added `.gitignore`. They were
+planned for this Day 4 commit too, but only the network files and this log were uploaded, so the branch still had
+both readmes and no `.gitignore` after Day 4. They are done in the Day 5 commit.
 
 ## Files
 
@@ -38,9 +39,6 @@ files, so neither happened, and the merged `Readme.md` wasn't uploaded either. T
 | --- | --- |
 | `src/pinn/model.py` | `TemperatureNet` |
 | `tests/test_model.py` | 13 tests |
-| `Readme.md` | merged readme (from Day 3) |
-| `.gitignore` | from Day 3 |
-| `README.md` | deleted (clashes with `Readme.md` on Windows) |
 
 ## How to check
 

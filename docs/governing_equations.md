@@ -1,6 +1,6 @@
 # Governing equations
 
-Pavan, 12 Dec 2026. Every number here comes from `config/material_config.json` (Ritika, Day 3).
+Pavan, 12 Dec 2026 (boundary section aligned with Ritika's `docs/boundary_conditions.md` on 15 Dec). Every number here comes from `config/material_config.json` (Ritika, Day 3).
 
 ## 1. The heat equation
 
@@ -31,7 +31,20 @@ T = 300 K everywhere at t = 0. ramp(t) = min(t / 1 s, 1).
 | y = 0, y = W = 0.05 m (plate) | `top_boundary`, `bottom_boundary: insulated` | ∂T/∂y = 0 |
 
 The heated edge starts at 300 K, the same as the initial temperature, so there is no jump at t = 0.
-Blade boundary conditions are written once the blade spec exists (Ritika, Days 4–5).
+
+**True 2D plate case** (`boundaries.plate_partial`): on x = 0, only 0.015 m ≤ y ≤ 0.035 m follows the ramp; the rest
+of that edge is insulated (∂T/∂x = 0). The other three edges are as in the table.
+
+**Blade, Week 1** (`boundaries.blade`, frame as in `config/blade_spec.json`):
+
+| Surface | Condition |
+| --- | --- |
+| leading-edge strip, x ≤ 0.1·c, whole span | T = 300 + 500·ramp(t) K |
+| rest of the airfoil surface, root (z = 0), tip (z = span) | ∂T/∂n = 0 (insulated) |
+
+The 0.1·c strip is a modelling choice for the first demo, not a sourced number. Convective conditions
+(−k ∂T/∂n = h (T − T_gas)) need h and T_gas, which are a mentor question. Full definitions, with the reasons:
+`docs/boundary_conditions.md` (Ritika).
 
 ## 3. Non-dimensional form
 
@@ -65,3 +78,7 @@ in Week 2.
 
 `tests/test_governing_equations.py` checks the numbers in this document against the config values, and checks
 that the exact solution sin(πx/L)·exp(−α(π/L)²t) gives R ≈ 0 when the derivatives are taken by finite differences.
+
+`tests/test_derivatives.py` (Day 5) does the same with the autograd helpers that the Week 2 loss will use, in float64:
+the residual of the 1D solution, and of the 2D plate mode sin(πx/L)·cos(πy/W)·exp(−απ²(1/L² + 1/W²)t), stays
+below 10⁻¹⁰ K/s.

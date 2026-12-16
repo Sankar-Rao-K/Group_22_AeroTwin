@@ -1,29 +1,36 @@
 import { useMemo } from 'react'
 import { useLoader } from '@react-three/fiber'
+import * as THREE from 'three'
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js'
 import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { temperatureAtChord, temperatureToColor } from './colormap.js'
 
-// Blade mesh written by `python -m src.geometry.build_blade` (mm, blade frame:
-// x chord from the leading edge, y thickness, z span from the root).
 export const BLADE_URL = '/models/blade.stl'
-
-// STL stores one normal per triangle, so the curved surface would look faceted.
-// Creased normals smooth it but keep the sharp edges (trailing edge, root and tip caps).
 const CREASE_ANGLE = Math.PI / 6
 
-export default function BladeModel({ url = BLADE_URL, showTriangles = false }) {
+export default function BladeModel({ url = BLADE_URL, profile = [], showTriangles = false }) {
   const raw = useLoader(STLLoader, url)
-  const geometry = useMemo(() => toCreasedNormals(raw, CREASE_ANGLE), [raw])
+  const geometry = useMemo(() => {
+    const mesh = toCreasedNormals(raw, CREASE_ANGLE)
+    const positions = mesh.getAttribute('position')
+    const xs = Array.from(positions.array).filter((_, i) => i % 3 === 0)
+    const minX = Math.min(...xs)
+    const spanX = Math.max(...xs) - minX || 1
+    const colors = []
+    for (let i = 0; i < positions.count; i += 1) {
+      const fraction = (positions.getX(i) - minX) / spanX
+      const color = new THREE.Color(temperatureToColor(temperatureAtChord(profile, fraction)))
+      colors.push(color.r, color.g, color.b)
+    }
+    mesh.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
+    return mesh
+  }, [raw, profile])
   return (
     <group>
       <mesh geometry={geometry}>
-        <meshStandardMaterial color="#cbd5e1" roughness={0.45} metalness={0.25} />
+        <meshStandardMaterial vertexColors roughness={0.5} metalness={0.12} />
       </mesh>
-      {showTriangles && (
-        <mesh geometry={geometry}>
-          <meshBasicMaterial color="#334155" wireframe transparent opacity={0.25} />
-        </mesh>
-      )}
+      {showTriangles && <mesh geometry={geometry}><meshBasicMaterial color="#334155" wireframe transparent opacity={0.25} /></mesh>}
     </group>
   )
 }

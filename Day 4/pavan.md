@@ -29,9 +29,10 @@ It is untrained: the numbers it gives today mean nothing, only the shapes and un
 - the same seed gives the same network; a wrong input width raises an error
 - 10,000 points take well under a second on CPU
 
-**Branch fixes (corrected 15 Dec).** My Day 3 log said I had removed `README.md` and added `.gitignore`. They were
-planned for this Day 4 commit too, but only the network files and this log were uploaded, so the branch still had
-both readmes and no `.gitignore` after Day 4. They are done in the Day 5 commit.
+**Correction to the branch-fix note.** My earlier log said `README.md` had been removed and `.gitignore` added, but
+the branch still had both `README.md` and `Readme.md` and no `.gitignore` after Day 4. The Day 5 upload did not
+apply these root-file changes either. The Day 6 pack now includes the cleanup; I will confirm the branch contents
+after applying it.
 
 ## Files
 

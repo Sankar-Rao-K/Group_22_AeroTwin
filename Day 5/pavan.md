@@ -39,13 +39,10 @@ that the residual can be trained on.
 **Equations doc.** Section 2 of `docs/governing_equations.md` now has the true 2D plate case and the Week 1 blade
 conditions, following Ritika's `docs/boundary_conditions.md`. Section 5 mentions the autograd check.
 
-**Branch fixes, for real this time.**
-
-- `README.md` (capital letters) is deleted.
-- `.gitignore` and the merged `Readme.md` are added.
-
-My Day 4 log said the Day 4 commit already did this, but those files were never uploaded. I've corrected that
-paragraph in `Day 4/pavan.md`.
+**Correction to the repository cleanup status.** The Day 5 pack included a deletion for `README.md` and additions
+for `.gitignore` and `Readme.md`, but those root-file changes did not land on the branch. At the end of Day 5,
+both readmes were still present and `.gitignore` was still missing. This Day 6 pack applies the cleanup and
+updates this note so the history matches the branch state.
 
 ## Files
 

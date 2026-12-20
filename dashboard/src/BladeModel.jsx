@@ -8,7 +8,8 @@ import { temperatureAtChord, temperatureToColor } from './colormap.js'
 export const BLADE_URL = '/models/blade.stl'
 const CREASE_ANGLE = Math.PI / 6
 
-export default function BladeModel({ url = BLADE_URL, profile = [], showTriangles = false }) {
+// ghost: plain see-through grey, so training points inside the blade can be seen
+export default function BladeModel({ url = BLADE_URL, profile = [], showTriangles = false, ghost = false }) {
   const raw = useLoader(STLLoader, url)
   const geometry = useMemo(() => {
     const mesh = toCreasedNormals(raw, CREASE_ANGLE)
@@ -28,7 +29,10 @@ export default function BladeModel({ url = BLADE_URL, profile = [], showTriangle
   return (
     <group>
       <mesh geometry={geometry}>
-        <meshStandardMaterial vertexColors roughness={0.5} metalness={0.12} />
+        {/* separate keys, so React builds a new material instead of patching vertexColors/transparent in place */}
+        {ghost
+          ? <meshStandardMaterial key="ghost" color="#cbd5e1" transparent opacity={0.22} depthWrite={false} roughness={0.6} />
+          : <meshStandardMaterial key="solid" vertexColors roughness={0.5} metalness={0.12} />}
       </mesh>
       {showTriangles && <mesh geometry={geometry}><meshBasicMaterial color="#334155" wireframe transparent opacity={0.25} /></mesh>}
     </group>

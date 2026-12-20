@@ -1,0 +1,10 @@
+# Line endings: store text as LF so Windows uploads and Linux checkouts merge cleanly.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.stl binary
+*.pdf binary
+*.zip binary
+*.pt binary
+*.npz binary
+*.db binary

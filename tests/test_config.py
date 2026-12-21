@@ -13,7 +13,7 @@ def config():
 
 
 def test_file_loads_and_is_marked_provisional(config):
-    assert config["status"] == "provisional"
+    assert config["status"] == "sourced"
     assert config["geometry"]["length"] == 0.1 and config["simulation"]["duration"] == 10.0
 
 

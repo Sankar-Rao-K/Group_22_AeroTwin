@@ -1,6 +1,7 @@
-"""Generate Day 3 rod reference; full plate cases are due Day 4."""
+"""Generate the 1D rod numerical reference from the shared configuration."""
 import argparse
 import json
+import numpy as np
 import runpy
 from types import SimpleNamespace
 from pathlib import Path
@@ -28,11 +29,15 @@ def main():
     out = args.output
     out.mkdir(parents=True,exist_ok=True)
     export_npz(out/'reference_1d.npz',x,t,H)
-    export_1d(out/'reference_1d_sample.csv',x,t[::max(1,len(t)//10)],H[::max(1,len(t)//10)])
+    # Always include both time endpoints, even when the level count changes.
+    indices = np.unique(np.r_[np.arange(0, len(t), max(1, len(t)//10)), len(t)-1])
+    export_1d(out/'reference_1d_sample.csv', x, t[indices], H[indices])
+    export_profile(out/'profile_final.csv', x, H[-1])
+    # Compatibility with the Week 1 dashboard: never label another time as 10 s.
     if abs(t[-1]-10) < 1e-12:
         export_profile(out/'profile_10s.csv',x,H[-1])
     v = {'1d':analytical_1d(c,args.nx,args.dt,grid_api=grid_api),'1d_refined':analytical_1d(c,2*args.nx-1,args.dt/4,grid_api=grid_api)}
-    metadata = {'config':c,'alpha_m2_s':thermal_diffusivity(c),'nx':len(x),'dt_1d_s':float(t[1]-t[0]),'shape_1d':list(H.shape),'validation':v,'method':'FTCS; uniform heating; numerical reference','fixture_mode':args.fixture}
+    metadata = {'config':c,'alpha_m2_s':thermal_diffusivity(c),'nx':len(x),'dt_1d_s':float(t[1]-t[0]),'shape_1d':list(H.shape),'validation':v,'method':'FTCS; uniform heating; numerical reference','fixture_mode':args.fixture, 'profile':{'file':'profile_final.csv','time_s':float(t[-1]),'legacy_10s_file':'profile_10s.csv' if abs(t[-1]-10)<1e-12 else None}}
     export_metadata(out/'metadata.json',metadata)
     print(json.dumps(metadata,indent=2))
 

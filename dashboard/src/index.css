@@ -47,3 +47,11 @@ body { margin: 0; }
 }
 .view-switch button.active { background: #1d4ed8; color: #fff; }
 .view-switch button:disabled { opacity: .45; cursor: not-allowed; }
+.time-slider {
+  position: absolute; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 10px;
+  padding: 7px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,.18);
+  background: rgba(15, 23, 42, .88); color: var(--text); font-size: .8rem;
+}
+.time-slider span { min-width: 62px; font-variant-numeric: tabular-nums; }
+.time-slider input { width: 180px; }
+.time-slider input:disabled { opacity: .45; }

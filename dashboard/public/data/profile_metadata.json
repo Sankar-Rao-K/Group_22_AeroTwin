@@ -1,7 +1,10 @@
 {
-  "source": "Babur Day 5 reference profile",
+  "source": "Babur's Day 7 regenerated reference: data/profile_10s.csv on babur_reyan (commit 9ff2cc6, 21 Dec)",
+  "source_sha256": "fd5cfbb9786a255fef40aee8e42ebca1517ec0028f964e6d487ed6992c23ca41",
+  "material": "INCONEL alloy 718 (UNS N07718), config status 'sourced'",
   "time_s": 10.0,
-  "fixture_mode": true,
-  "alpha_m2_s": 4.878048780487805e-6,
+  "fixture_mode": false,
+  "alpha_m2_s": 3.1998652688307863e-06,
+  "line_endings": "converted to LF for this copy; values unchanged",
   "mapping": "1D rod x position mapped to blade chord fraction for demonstration only"
 }

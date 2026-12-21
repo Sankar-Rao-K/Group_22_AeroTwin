@@ -11,6 +11,12 @@ from src.solver.validation import analytical_2d
 from src.solver.export import export_npz, export_2d_sample, export_metadata
 
 
+def select_partial_config(config, proposal_path):
+    """Prefer the shared boundary definition; retain proposal fallback until merged."""
+    partial = config.get("boundaries", {}).get("plate_partial")
+    return partial if partial is not None else json.loads(proposal_path.read_text())
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--config',type=Path,default=Path('config/material_config.json'))
@@ -28,7 +34,7 @@ def main():
     else:
         from src.physics.config import load_config
         c = load_config(args.config)
-    partial = json.loads(args.partial_config.read_text())
+    partial = select_partial_config(c, args.partial_config)
     out = args.output
     out.mkdir(parents=True,exist_ok=True)
     meta_path = out/'metadata.json'

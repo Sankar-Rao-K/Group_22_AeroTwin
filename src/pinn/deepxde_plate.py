@@ -1,36 +1,45 @@
 """Week 2: the partially heated plate solved with DeepXDE (PyTorch backend), for comparison
-with our own training loop (owner: Pavan).
+with our own training loop (owner: Pavan; Day 11 fixes 21 Dec 2026).
 
 Same physics, same network size, same hard initial condition and same loss scaling
 as src/pinn/train.py; DeepXDE handles sampling, boundary residuals and optimisation.
 
-    python -m src.pinn.deepxde_plate                 # 6000 Adam iterations, about 8 minutes on 2 CPU cores
-    python -m src.pinn.deepxde_plate --lbfgs 500     # add L-BFGS fine-tuning
+    python -m src.pinn.deepxde_plate --iterations 50                 # smoke run, a few seconds
+    python -m src.pinn.deepxde_plate --iterations 6000 --seed 2026   # full run, several minutes on CPU
+    python -m src.pinn.deepxde_plate --iterations 6000 --lbfgs 500   # add L-BFGS fine-tuning
+
+Day 11: the result is now judged exactly like our own plate PINN, by evaluate_plate() on Babur's
+2 mm grid, with warmed-region and final-time errors. The old check asked the solver for a
+201 x 101 grid, which its memory guard refuses, so the run crashed after training.
+Writes results/day11/deepxde_plate_2d.json (metrics and loss history).
+Day 12: run(..., return_model=True) also hands back the trained model, for scripts/compare_plate_runs.py.
 """
 
 from __future__ import annotations
 
+import json
 import os
 import time
+from pathlib import Path
 
 os.environ.setdefault("DDE_BACKEND", "pytorch")
 
 import numpy as np
 
 
-def run(iterations: int = 6000, lbfgs_iterations: int = 0, seed: int = 0) -> dict:
+def run(iterations: int = 6000, lbfgs_iterations: int = 0, seed: int = 2026, out_dir="results/day11",
+        return_model: bool = False):
+    """Train and score. With return_model=True, returns (metrics, model) so other scorers can be used too."""
     try:
         import deepxde as dde
     except ImportError as exc:
         raise RuntimeError("DeepXDE is not installed; install the project requirements and set DDE_BACKEND=pytorch") from exc
     import torch
 
-    from ..geometry.grids import space_time_points
     from ..geometry.sampling import plate_front_weighted
     from ..physics.config import load_config
     from ..physics.derived import alpha as alpha_of
-    from ..solver.solver_2d import solve_2d
-    from .train import error_metrics
+    from .evaluation import evaluate_plate
 
     dde.config.set_random_seed(seed)
     config = load_config()
@@ -91,28 +100,33 @@ def run(iterations: int = 6000, lbfgs_iterations: int = 0, seed: int = 0) -> dic
         losshistory, _ = model.train(verbose=0)
     seconds = time.perf_counter() - start
 
-    x_ref, y_ref, t_ref, fields = solve_2d(config, nx=201, ny=101, requested_dt=0.1, partial=partial)
-    X = space_time_points(x_ref, t_ref, y_ref)
-    pred = 300.0 + 500.0 * model.predict(X).reshape(fields.shape)
-    metrics = {"case": "deepxde_plate_2d", "deepxde_version": dde.__version__, "train_seconds": seconds,
-               "iterations_adam": iterations, "iterations_lbfgs": lbfgs_iterations,
-               **error_metrics(pred, fields)}
+    class Kelvin:                    # evaluate_plate expects predict(X) -> temperatures in K
+        def predict(self, X):
+            return 300.0 + 500.0 * np.asarray(model.predict(np.asarray(X, dtype=np.float32))).ravel()
+
+    metrics = evaluate_plate(Kelvin(), config)["metrics"]
+    metrics.update({"case": "deepxde_plate_2d", "deepxde_version": dde.__version__,
+                    "backend": dde.backend.backend_name, "train_seconds": seconds, "seed": seed,
+                    "iterations_adam": iterations, "iterations_lbfgs": lbfgs_iterations,
+                    "status": "smoke" if iterations < 1000 else "training run; review before reporting"})
     steps = [int(s) for s in losshistory.steps]
     hist = [{"step": s, "total": float(np.sum(l))} for s, l in zip(steps, losshistory.loss_train)]
-    out_dir = os.environ.get("AEROTWIN_RESULTS_DIR", "results")
-    os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "deepxde_plate_2d.json"), "w", encoding="utf-8") as f:
-        import json
-        json.dump({"metrics": metrics, "history": hist}, f, indent=2)
-    return metrics
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "deepxde_plate_2d.json").write_text(json.dumps({"metrics": metrics, "history": hist}, indent=2,
+                                                          default=float), encoding="utf-8")
+    return (metrics, Kelvin()) if return_model else metrics
 
 
 if __name__ == "__main__":
     import argparse
-    import json
     p = argparse.ArgumentParser(description="Train the plate PINN with DeepXDE.")
-    p.add_argument("--iterations", type=int, default=6000, help="Adam iterations (about 80 ms each on 2 CPU cores)")
+    p.add_argument("--iterations", type=int, default=6000, help="Adam iterations")
     p.add_argument("--lbfgs", type=int, default=0, help="optional L-BFGS iterations afterwards (can be slow on CPU)")
+    p.add_argument("--seed", type=int, default=2026)
+    p.add_argument("--output", default="results/day11")
     a = p.parse_args()
-    print(json.dumps(run(a.iterations, a.lbfgs), indent=2, default=float))
+    if a.iterations < 1 or a.lbfgs < 0:
+        p.error("--iterations must be positive and --lbfgs not negative")
+    print(json.dumps(run(a.iterations, a.lbfgs, a.seed, a.output), indent=2, default=float))
 

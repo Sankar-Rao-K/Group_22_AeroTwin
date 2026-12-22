@@ -42,9 +42,10 @@ def create_app(*, db_path=None, config=None):
 
     @app.get("/reference/plate/field")
     def plate(t:float|None=Query(default=None,ge=0,allow_inf_nan=False),
-              case:Literal["partial","default"]="partial"):
+              case:Literal["partial","default"]="partial",
+              resolution:Literal["legacy","aligned"]="legacy"):
         try:
-            return service.plate_field(service.duration if t is None else t,case)
+            return service.plate_field(service.duration if t is None else t,case,resolution)
         except ValueError as exc:
             raise HTTPException(422,str(exc)) from exc
 

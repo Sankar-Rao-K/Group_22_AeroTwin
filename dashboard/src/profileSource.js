@@ -20,19 +20,25 @@ export function profileFromApi(json) {
   return { time_s: Number(json.time_s), profile: rows.sort((a, b) => a.x_m - b.x_m) }
 }
 
-async function fromApi(time, fetchImpl, apiUrl, timeoutMs, outerSignal) {
+// Day 12: shared with plateSource.js. Gives up after timeoutMs, or when the caller cancels.
+export async function fetchJsonWithTimeout(url, { fetchImpl = fetch, timeoutMs = 1500, signal } = {}) {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
   const abort = () => controller.abort()
-  outerSignal?.addEventListener('abort', abort)
+  signal?.addEventListener('abort', abort)
   try {
-    const r = await fetchImpl(`${apiUrl}/reference/rod/profile?t=${encodeURIComponent(time)}`, { signal: controller.signal })
+    const r = await fetchImpl(url, { signal: controller.signal })
     if (!r.ok) throw new Error(`API answered ${r.status}`)
-    return profileFromApi(await r.json())
+    return await r.json()
   } finally {
     clearTimeout(timer)
-    outerSignal?.removeEventListener('abort', abort)
+    signal?.removeEventListener('abort', abort)
   }
+}
+
+async function fromApi(time, fetchImpl, apiUrl, timeoutMs, signal) {
+  const json = await fetchJsonWithTimeout(`${apiUrl}/reference/rod/profile?t=${encodeURIComponent(time)}`, { fetchImpl, timeoutMs, signal })
+  return profileFromApi(json)
 }
 
 // Returns { source: 'api' | 'file' | 'none', time_s, profile, error? }. Never throws.

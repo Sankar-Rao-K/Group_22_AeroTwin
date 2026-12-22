@@ -27,7 +27,7 @@ lead reviews.
 | `src/solver/` | finite-difference reference: rod (1D), plate (2D), stability rule, validation, plate grid refinement |
 | `src/pinn/` | network, autograd derivatives, problems (training points), training loop, evaluation, DeepXDE version |
 | `api/` | FastAPI service: reference profiles and plate maps, PINN run records (SQLite) |
-| `dashboard/` | React + Three.js viewer: blade, temperature demo with time slider, training points |
+| `dashboard/` | React + Three.js viewer: blade, temperature demo with time slider, training points, plate heatmap |
 | `scripts/` | command-line tools: reference generation, validation, training runs, exports |
 | `docs/` | equations, conventions, boundary conditions, data contract, validation reports |
 | `tests/` | Python tests (`python -m pytest`) |

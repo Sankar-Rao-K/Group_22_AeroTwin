@@ -4,15 +4,17 @@ import { Canvas } from '@react-three/fiber'
 import BladeModel from './BladeModel.jsx'
 import Legend from './Legend.jsx'
 import PointsLayer from './PointsLayer.jsx'
+import PlateHeatmap from './PlateHeatmap.jsx'
 import PointsLegend from './PointsLegend.jsx'
-import { loadProfile } from './profileSource.js'
+import { heatedBand, loadPlate } from './plateSource.js'
+import { API_URL, loadProfile } from './profileSource.js'
 import { parsePointSets } from './points.js'
 
 const BLADE_FRAME_ROTATION = [-Math.PI / 2, 0, 0]
 
 function useJson(url) {
   const [value, setValue] = useState(null)
-  useEffect(() => { fetch(url).then((r) => r.ok ? r.json() : null).then(setValue).catch(() => setValue(null)) }, [url])
+  useEffect(() => { if (url) fetch(url).then((r) => r.ok ? r.json() : null).then(setValue).catch(() => setValue(null)) }, [url])
   return value
 }
 // Day 11: profile from Babur's API at any time 0-10 s, or the static 10 s file if the API isn't running
@@ -23,6 +25,17 @@ function useProfile(time) {
     loadProfile({ time, signal: controller.signal }).then((r) => { if (!controller.signal.aborted) setState(r) })
     return () => controller.abort()
   }, [time])
+  return state
+}
+// Day 12: plate field from Babur's API at any time, or the static 10 s file. Only loads while the plate view is open.
+function usePlate(time, kase, resolution, enabled) {
+  const [state, setState] = useState({ source: 'loading', field: null })
+  useEffect(() => {
+    if (!enabled) return undefined
+    const controller = new AbortController()
+    loadPlate({ time, kase, resolution, signal: controller.signal }).then((r) => { if (!controller.signal.aborted) setState(r) })
+    return () => controller.abort()
+  }, [time, kase, resolution, enabled])
   return state
 }
 function TimeSlider({ time, setTime, live }) {
@@ -43,6 +56,7 @@ function ViewSwitch({ view, setView, hasPoints }) {
   return <div className="view-switch" role="group" aria-label="View">
     <button type="button" className={view === 'temperature' ? 'active' : ''} onClick={() => setView('temperature')}>Temperature demo</button>
     <button type="button" className={view === 'points' ? 'active' : ''} disabled={!hasPoints} onClick={() => setView('points')}>Training points</button>
+    <button type="button" className={view === 'plate' ? 'active' : ''} onClick={() => setView('plate')}>Plate (2D)</button>
   </div>
 }
 function GeometryLabel({ info }) {
@@ -57,6 +71,14 @@ export default function App() {
   const points = usePointSets()
   const [view, setView] = useState('temperature')
   const showPoints = view === 'points' && points
+  const showPlate = view === 'plate'
+  const [kase, setKase] = useState('partial')
+  const [resolution, setResolution] = useState('legacy')
+  const plate = usePlate(time, kase, resolution, showPlate)
+  const apiConfig = useJson(showPlate ? `${API_URL}/reference/config` : null)
+  const plateKase = plate.source === 'api' ? kase : 'partial' // the static file is always partial heating
+  const band = heatedBand(plateKase, apiConfig?.config) ?? plate.meta?.heated_band_m ?? null
+  const live = showPlate ? plate.source === 'api' : source === 'api'
   return <div className="app">
     <header className="header"><h1>AeroTwin</h1><p>Turbine blade heat · 3D viewer</p></header>
     <div className="viewer">
@@ -65,11 +87,11 @@ export default function App() {
         <Suspense fallback={null}><Bounds fit clip observe margin={1.4}><group rotation={BLADE_FRAME_ROTATION}><BladeModel profile={profile} ghost={Boolean(showPoints)} />{showPoints && <PointsLayer positions={points.positions} />}<axesHelper args={[30]} renderOrder={2} onUpdate={(axes) => { axes.material.depthTest = false }} /></group></Bounds></Suspense>
         <gridHelper args={[100, 10, '#94a3b8', '#b8c4d4']} /><OrbitControls makeDefault enableDamping />
       </Canvas>
-      <GeometryLabel info={info} />
-      {showPoints ? <PointsLegend counts={points.counts} meta={points.meta} /> : <Legend metadata={metadata} source={source} time={shownTime} />}
-      {!showPoints && <TimeSlider time={time} setTime={setTime} live={source === 'api'} />}
+      {showPlate ? <PlateHeatmap state={plate} band={band} kase={plateKase} setKase={setKase} resolution={plate.source === 'api' ? resolution : 'legacy'} setResolution={setResolution} /> : <GeometryLabel info={info} />}
+      {!showPlate && (showPoints ? <PointsLegend counts={points.counts} meta={points.meta} /> : <Legend metadata={metadata} source={source} time={shownTime} />)}
+      {!showPoints && <TimeSlider time={time} setTime={setTime} live={live} />}
       <ViewSwitch view={view} setView={setView} hasPoints={Boolean(points)} />
     </div>
-    <p className="footer">{showPoints ? <>Training points: one seeded batch of the points where the blade PINN checks the heat equation (blue) and the boundary conditions (orange: heated strip, teal and purple: insulated). They are positions, not temperatures. Rebuild with <code>python -m scripts.export_blade_points</code>.</> : <>Colour is an illustrative mapping of Babur’s 1D rod profile across leading-edge-to-trailing-edge chord; it is not a 3D blade thermal solution. Source profile metadata is shown in the legend. Drag to rotate and scroll to zoom. Rebuild geometry with <code>python -m src.geometry.build_blade</code>.</>}</p>
+    <p className="footer">{showPlate ? <>Plate: Babur’s finite-difference reference for the 0.1 × 0.05 m INCONEL plate (not a PINN result, not the blade). The orange mark shows the heated part of the left edge; the rest of the edges are insulated. “Aligned” is Babur’s finer grid that puts the band ends exactly on nodes; he still marks it as under review. Without the API, the static 10 s file is shown; rebuild it with <code>python -m scripts.export_plate_field</code>.</> : showPoints ? <>Training points: one seeded batch of the points where the blade PINN checks the heat equation (blue) and the boundary conditions (orange: heated strip, teal and purple: insulated). They are positions, not temperatures. Rebuild with <code>python -m scripts.export_blade_points</code>.</> : <>Colour is an illustrative mapping of Babur’s 1D rod profile across leading-edge-to-trailing-edge chord; it is not a 3D blade thermal solution. Source profile metadata is shown in the legend. Drag to rotate and scroll to zoom. Rebuild geometry with <code>python -m src.geometry.build_blade</code>.</>}</p>
   </div>
 }

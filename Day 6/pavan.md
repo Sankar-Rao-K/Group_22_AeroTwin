@@ -9,7 +9,7 @@ I added a small training entry point that uses the existing `TemperatureNet` to 
 
 The training command is ready, but I have not run training. That leaves the model scores and figures for me to generate and review from the actual `reference_1d.npz` file.
 
-I also included the repository cleanup that was still missing from the branch: the duplicate `README.md` is removed, `.gitignore` is added, and the merged project overview remains as `Readme.md`. I corrected the earlier Day 5 note so it no longer says those files had already landed before they were present on the branch.
+**Correction (20 Dec):** this log said the duplicate `README.md` was removed and `.gitignore` added. Neither was in the Day 6 upload (it had the baseline code, its tests, the results page and the logs), so the branch still had both readmes and no `.gitignore` until Day 10, which makes the change.
 
 ## Files
 
@@ -19,7 +19,6 @@ I also included the repository cleanup that was still missing from the branch: t
 | `tests/test_baseline.py` | Data validation, split behavior and kelvin metric checks |
 | `docs/results/baseline_1d.md` | Experiment setup and result table, pending the owner's training run |
 | `Day 6/pavan.md` | Daily summary |
-| `.gitignore`, `Readme.md` | Repository cleanup; delete the duplicate `README.md` |
 | `Day 5/pavan.md` | Corrected repository-cleanup status |
 
 ## How to check

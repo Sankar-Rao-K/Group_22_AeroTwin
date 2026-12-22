@@ -1,0 +1,501 @@
+{
+  "analysis": "Day 6 numerical reference EDA",
+  "mode": "shared",
+  "config": {
+    "status": "sourced",
+    "material": {
+      "name": "INCONEL alloy 718 (UNS N07718)",
+      "thermal_conductivity": 11.4,
+      "density": 8190.0,
+      "specific_heat_capacity": 435.0,
+      "reference_temperature_C": 21,
+      "source": "Special Metals Corporation, INCONEL alloy 718 technical bulletin, Publication SMC-045: physical constants and thermal properties tables, values at 21 C (70 F).",
+      "units": {
+        "thermal_conductivity": "W/(m K)",
+        "density": "kg/m^3",
+        "specific_heat_capacity": "J/(kg K)"
+      },
+      "open_question": "Values are at 21 C; the run spans 300-800 K. Team to decide: keep, use a mid-range temperature, or make k depend on T."
+    },
+    "geometry": {
+      "length": 0.1,
+      "width": 0.05,
+      "units": "m"
+    },
+    "conditions": {
+      "initial_temperature": 300.0,
+      "hot_boundary_temperature": 800.0,
+      "heating_ramp_seconds": 1.0,
+      "cold_boundary_temperature": 300.0,
+      "left_boundary": "heating_ramp",
+      "right_boundary": "fixed_cold",
+      "top_boundary": "insulated",
+      "bottom_boundary": "insulated",
+      "units": "K, s"
+    },
+    "boundaries": {
+      "status": "proposed by Ritika on 15 Dec 2026; see docs/boundary_conditions.md",
+      "plate_partial": {
+        "heated_y_min_m": 0.015,
+        "heated_y_max_m": 0.035,
+        "unheated_left_boundary": "insulated",
+        "note": "True 2D case. Same keys and limits as Babur's config/partial_heating_proposal.json, so his solve_2d(partial=...) reads this block as it is."
+      },
+      "blade": {
+        "leading_edge": "heating_ramp",
+        "hot_x_over_chord": 0.1,
+        "hot_x_over_chord_basis": "modelling choice for the Week 1 demo, not from a source; mentor question",
+        "root": "insulated",
+        "tip": "insulated",
+        "other_surfaces": "insulated"
+      },
+      "convective": "not used in Week 1: needs a heat transfer coefficient h and a gas temperature (mentor question)"
+    },
+    "simulation": {
+      "duration": 10.0,
+      "units": "s"
+    }
+  },
+  "partial_config": {
+    "heated_y_min_m": 0.015,
+    "heated_y_max_m": 0.035,
+    "unheated_left_boundary": "insulated",
+    "note": "True 2D case. Same keys and limits as Babur's config/partial_heating_proposal.json, so his solve_2d(partial=...) reads this block as it is."
+  },
+  "alpha_m2_s": 3.1998652688307863e-06,
+  "provenance": {
+    "config_file": "config/material_config.json",
+    "config_sha256": "82c24277ecb4f3fe9b7551fc5fcaaecfd460c1a3864d5bb69ceae955b09b0a4f",
+    "grid_file": "src/geometry/grids.py",
+    "grid_sha256": "5b4764945810873116fbbcf4afe113fdf7a6eb5838c0832d828d58223697f35f",
+    "source_context": "Temporary integration from Sankar branch 44914d3d91618c48d7bebcca41e9acb40578a46f; shared config and grids, Babur Day 5 solver"
+  },
+  "thresholds": {
+    "initial_tolerance_K": 0.01,
+    "front_fraction_of_full_rise": 0.01,
+    "front_temperature_K": 305.0
+  },
+  "cases": {
+    "rod": {
+      "shape": [
+        101,
+        51
+      ],
+      "dt_s": 0.1,
+      "dx_m": 0.002,
+      "dy_m": null,
+      "npz": "data/eda_shared_rod.npz",
+      "distribution": {
+        "all_times": {
+          "samples": 5151,
+          "min_K": 300.0,
+          "max_K": 800.0,
+          "mean_K": 324.311945281868,
+          "median_K": 300.0,
+          "p90_K": 333.27710117084393,
+          "p99_K": 800.0,
+          "exact_initial_count": 2773,
+          "exact_initial_pct": 53.834206950106775,
+          "within_0p01_K_count": 3965,
+          "within_0p01_K_pct": 76.97534459328286,
+          "at_or_above_front_threshold_count": 713,
+          "at_or_above_front_threshold_pct": 13.841972432537371
+        },
+        "final_time": {
+          "samples": 51,
+          "min_K": 300.0,
+          "max_K": 800.0,
+          "mean_K": 335.60664674246357,
+          "median_K": 300.0000004147494,
+          "p90_K": 400.01775309464483,
+          "p99_K": 749.3072981778037,
+          "exact_initial_count": 16,
+          "exact_initial_pct": 31.372549019607842,
+          "within_0p01_K_count": 33,
+          "within_0p01_K_pct": 64.70588235294117,
+          "at_or_above_front_threshold_count": 11,
+          "at_or_above_front_threshold_pct": 21.568627450980394
+        }
+      }
+    },
+    "plate_default": {
+      "shape": [
+        101,
+        26,
+        51
+      ],
+      "dt_s": 0.1,
+      "dx_m": 0.002,
+      "dy_m": 0.002,
+      "npz": "data/eda_shared_plate_default.npz",
+      "distribution": {
+        "all_times": {
+          "samples": 133926,
+          "min_K": 300.0,
+          "max_K": 800.0,
+          "mean_K": 324.3119452818681,
+          "median_K": 300.0,
+          "p90_K": 333.277101170844,
+          "p99_K": 800.0,
+          "exact_initial_count": 72098,
+          "exact_initial_pct": 53.834206950106775,
+          "within_0p01_K_count": 103090,
+          "within_0p01_K_pct": 76.97534459328286,
+          "at_or_above_front_threshold_count": 18538,
+          "at_or_above_front_threshold_pct": 13.841972432537371
+        },
+        "final_time": {
+          "samples": 1326,
+          "min_K": 300.0,
+          "max_K": 800.0,
+          "mean_K": 335.6066467424636,
+          "median_K": 300.0000004147494,
+          "p90_K": 400.01775309464483,
+          "p99_K": 800.0,
+          "exact_initial_count": 416,
+          "exact_initial_pct": 31.372549019607842,
+          "within_0p01_K_count": 858,
+          "within_0p01_K_pct": 64.70588235294117,
+          "at_or_above_front_threshold_count": 286,
+          "at_or_above_front_threshold_pct": 21.568627450980394
+        }
+      }
+    },
+    "plate_partial": {
+      "shape": [
+        101,
+        26,
+        51
+      ],
+      "dt_s": 0.1,
+      "dx_m": 0.002,
+      "dy_m": 0.002,
+      "npz": "data/eda_shared_plate_partial.npz",
+      "distribution": {
+        "all_times": {
+          "samples": 133926,
+          "min_K": 300.0,
+          "max_K": 800.0,
+          "mean_K": 310.8956840361911,
+          "median_K": 300.0,
+          "p90_K": 303.9998315860385,
+          "p99_K": 644.076962293804,
+          "exact_initial_count": 75414,
+          "exact_initial_pct": 56.310201155862195,
+          "within_0p01_K_count": 107222,
+          "within_0p01_K_pct": 80.06063049743888,
+          "at_or_above_front_threshold_count": 12730,
+          "at_or_above_front_threshold_pct": 9.505249167450682
+        },
+        "final_time": {
+          "samples": 1326,
+          "min_K": 300.0,
+          "max_K": 800.0,
+          "mean_K": 316.87032161775755,
+          "median_K": 300.0000000823967,
+          "p90_K": 325.0265656244793,
+          "p99_K": 688.6494811681514,
+          "exact_initial_count": 438,
+          "exact_initial_pct": 33.0316742081448,
+          "within_0p01_K_count": 906,
+          "within_0p01_K_pct": 68.32579185520362,
+          "at_or_above_front_threshold_count": 220,
+          "at_or_above_front_threshold_pct": 16.591251885369534
+        }
+      }
+    }
+  },
+  "rod_probe_temperatures": [
+    {
+      "x_mm": 2.0,
+      "temperatures_K": {
+        "1.0": 424.1076352731248,
+        "2.0": 555.8125543990799,
+        "5.0": 654.1142099622201,
+        "10.0": 698.6145963556073
+      }
+    },
+    {
+      "x_mm": 10.0,
+      "temperatures_K": {
+        "1.0": 300.0214585731803,
+        "2.0": 301.382023247567,
+        "5.0": 332.22458344763965,
+        "10.0": 400.01775309464483
+      }
+    },
+    {
+      "x_mm": 20.0,
+      "temperatures_K": {
+        "1.0": 300.0,
+        "2.0": 300.00002617014826,
+        "5.0": 300.15978090842844,
+        "10.0": 305.4722045443812
+      }
+    }
+  ],
+  "front": {
+    "sample_times": [
+      {
+        "time_s": 1.0,
+        "front_mm": 5.801917187306362
+      },
+      {
+        "time_s": 2.0,
+        "front_mm": 8.734125782824213
+      },
+      {
+        "time_s": 5.0,
+        "front_mm": 14.110773298649443
+      },
+      {
+        "time_s": 10.0,
+        "front_mm": 20.329457198241695
+      }
+    ],
+    "post_ramp_fit_slope_mm_per_sqrt_s": 6.695964702112204,
+    "post_ramp_fit_intercept_mm": -0.7794528195558146,
+    "post_ramp_fit_r2": 0.999572016894222,
+    "ideal_step_final_front_mm": 20.606200618207726,
+    "time_s": [
+      0.0,
+      0.1,
+      0.2,
+      0.30000000000000004,
+      0.4,
+      0.5,
+      0.6000000000000001,
+      0.7000000000000001,
+      0.8,
+      0.9,
+      1.0,
+      1.1,
+      1.2000000000000002,
+      1.3,
+      1.4000000000000001,
+      1.5,
+      1.6,
+      1.7000000000000002,
+      1.8,
+      1.9000000000000001,
+      2.0,
+      2.1,
+      2.2,
+      2.3000000000000003,
+      2.4000000000000004,
+      2.5,
+      2.6,
+      2.7,
+      2.8000000000000003,
+      2.9000000000000004,
+      3.0,
+      3.1,
+      3.2,
+      3.3000000000000003,
+      3.4000000000000004,
+      3.5,
+      3.6,
+      3.7,
+      3.8000000000000003,
+      3.9000000000000004,
+      4.0,
+      4.1000000000000005,
+      4.2,
+      4.3,
+      4.4,
+      4.5,
+      4.6000000000000005,
+      4.7,
+      4.800000000000001,
+      4.9,
+      5.0,
+      5.1000000000000005,
+      5.2,
+      5.300000000000001,
+      5.4,
+      5.5,
+      5.6000000000000005,
+      5.7,
+      5.800000000000001,
+      5.9,
+      6.0,
+      6.1000000000000005,
+      6.2,
+      6.300000000000001,
+      6.4,
+      6.5,
+      6.6000000000000005,
+      6.7,
+      6.800000000000001,
+      6.9,
+      7.0,
+      7.1000000000000005,
+      7.2,
+      7.300000000000001,
+      7.4,
+      7.5,
+      7.6000000000000005,
+      7.7,
+      7.800000000000001,
+      7.9,
+      8.0,
+      8.1,
+      8.200000000000001,
+      8.3,
+      8.4,
+      8.5,
+      8.6,
+      8.700000000000001,
+      8.8,
+      8.9,
+      9.0,
+      9.1,
+      9.200000000000001,
+      9.3,
+      9.4,
+      9.5,
+      9.600000000000001,
+      9.700000000000001,
+      9.8,
+      9.9,
+      10.0
+    ],
+    "position_mm": [
+      null,
+      1.8,
+      1.979163194596729,
+      3.1521364376113556,
+      3.6250559946538163,
+      3.854984225448067,
+      4.011794886201851,
+      4.8442152483262815,
+      5.308117786515944,
+      5.6001054314383945,
+      5.801917187306362,
+      5.952133386035814,
+      6.407127481499259,
+      6.890767531967626,
+      7.233969870617149,
+      7.487964866892373,
+      7.683987934110806,
+      7.841459513785139,
+      7.972684884936173,
+      8.360936876740759,
+      8.734125782824213,
+      9.029360553539812,
+      9.268664284961991,
+      9.467051901721153,
+      9.6349701529951,
+      9.779824941179509,
+      9.906958013679457,
+      10.069545294244692,
+      10.404029781193826,
+      10.685891410883379,
+      10.926557517420054,
+      11.134600831609648,
+      11.316533419713654,
+      11.477359726678179,
+      11.620967311537337,
+      11.750406594142287,
+      11.86809364422989,
+      11.975958907978093,
+      12.212743227954414,
+      12.4616776601955,
+      12.68285461287863,
+      12.88074524217147,
+      13.058977706421855,
+      13.220516539558918,
+      13.367799893348751,
+      13.502845401236671,
+      13.627332469518342,
+      13.742666714031069,
+      13.850030767670608,
+      13.950424606706738,
+      14.110773298649443,
+      14.32541912543833,
+      14.521623949392072,
+      14.701714257189398,
+      14.867669562488826,
+      15.02118126993964,
+      15.16370043942314,
+      15.296476739134963,
+      15.420590366442216,
+      15.536978327209036,
+      15.646456166757899,
+      15.749736016304302,
+      15.847441640949791,
+      15.940121036804742,
+      16.06314633048474,
+      16.247910609929697,
+      16.420239255585066,
+      16.581380922825584,
+      16.732434904795745,
+      16.87437157919994,
+      17.008049727568725,
+      17.134231252580904,
+      17.25359372320054,
+      17.366741100335336,
+      17.474212933518935,
+      17.576492268713302,
+      17.674012466331636,
+      17.767163095121163,
+      17.856295040140747,
+      17.94172494054904,
+      18.048757436228936,
+      18.208901177108302,
+      18.360447786125242,
+      18.504095862011894,
+      18.640475962617156,
+      18.770158224888153,
+      18.89365902741846,
+      19.011446828221793,
+      19.12394729038004,
+      19.23154779145846,
+      19.33460139851128,
+      19.43343037865853,
+      19.52832930522159,
+      19.61956781095186,
+      19.707393032720436,
+      19.79203178594637,
+      19.873692501854187,
+      19.95256695622419,
+      20.05523805656374,
+      20.19540065713593,
+      20.329457198241695
+    ]
+  },
+  "plate": {
+    "default_max_y_spread_K": 0.0,
+    "partial_max_y_spread_K": 499.9999987521774,
+    "partial_max_interior_y_spread_K": 381.49647776990713,
+    "partial_midline_symmetry_error_K": 0.0,
+    "default_rod_max_difference_K": 1.1368683772161603e-13,
+    "heated_y_node_count": 10,
+    "heated_y_node_range_m": [
+      0.016,
+      0.034
+    ],
+    "snapshots": [
+      {
+        "time_s": 1.0,
+        "max_y_spread_K": 499.9999987521774,
+        "max_interior_y_spread_K": 124.10689203550618
+      },
+      {
+        "time_s": 2.0,
+        "max_y_spread_K": 499.99730600307566,
+        "max_interior_y_spread_K": 255.7412566569713
+      },
+      {
+        "time_s": 5.0,
+        "max_y_spread_K": 498.9751889679102,
+        "max_interior_y_spread_K": 351.49690877376327
+      },
+      {
+        "time_s": 10.0,
+        "max_y_spread_K": 487.86303043175667,
+        "max_interior_y_spread_K": 381.49647776990713
+      }
+    ]
+  }
+}

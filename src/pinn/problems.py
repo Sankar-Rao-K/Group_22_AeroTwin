@@ -1,7 +1,8 @@
 """PINN problem definitions: where the PDE, boundary and initial conditions apply.
 
 Each problem draws fresh training points on request (owners: Pavan for the losses,
-Ritika for the point sets). Batches are dicts of numpy arrays:
+Ritika for the point sets; Day 10 fixes by Ritika: blade thickness read from the
+profile code, blade sampling imported only when the blade case is used). Batches are dicts of numpy arrays:
   "pde":       (N, d) interior points (x..., t)
   "dirichlet": ((N, d) points, (N,) target theta)
   "neumann":   ((N, d) points, (N, d-1) outward normals): n . grad(theta) = 0
@@ -14,7 +15,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from ..geometry import sampling
+from ..geometry.naca import parse_code
 from ..physics.derived import alpha as alpha_of, ramp
 
 
@@ -53,7 +54,7 @@ class Problem:
     def _times(self, n, rng):
         # half uniform, half packed into the first 2 s where the ramp and steep fronts are
         return np.concatenate((rng.uniform(0, self.duration, n - n // 2),
-                               rng.uniform(0, 1, n // 2) ** 2 * 2.0 * self.ramp_s))
+                               rng.uniform(0, 1, n // 2) ** 2 * min(self.duration, 2.0 * self.ramp_s)))
 
 
 class Rod1D(Problem):
@@ -137,7 +138,8 @@ class Blade3D(Problem):
         super().__init__(config, sizes)
         self.spec = spec
         self.chord, self.span = float(spec["chord"]), float(spec["span"])
-        self.half_t = 0.5 * float(spec["max_thickness_ratio"]) * self.chord
+        # blade_spec.json gives the profile code ("NACA 0012"), not a thickness ratio
+        self.half_t = 0.501 * parse_code(spec["profile"]) * self.chord  # conservative envelope of the NACA curve
         self.hot_x = float(config["boundaries"]["blade"]["hot_x_over_chord"]) * self.chord
 
     @property
@@ -149,6 +151,7 @@ class Blade3D(Problem):
         return [self.chord, self.half_t, self.span, self.duration]
 
     def batch(self, rng):
+        from ..geometry import sampling   # Shankar's blade sampler; only the blade case needs it
         n, nb = self.sizes.pde, self.sizes.boundary
         xyz = sampling.blade_interior(self.spec, n, rng, le_fraction=0.5)
         pde = np.column_stack((xyz, self._times(n, rng)))

@@ -12,6 +12,7 @@ Day 11: the result is now judged exactly like our own plate PINN, by evaluate_pl
 2 mm grid, with warmed-region and final-time errors. The old check asked the solver for a
 201 x 101 grid, which its memory guard refuses, so the run crashed after training.
 Writes results/day11/deepxde_plate_2d.json (metrics and loss history).
+Day 12: run(..., return_model=True) also hands back the trained model, for scripts/compare_plate_runs.py.
 """
 
 from __future__ import annotations
@@ -26,7 +27,9 @@ os.environ.setdefault("DDE_BACKEND", "pytorch")
 import numpy as np
 
 
-def run(iterations: int = 6000, lbfgs_iterations: int = 0, seed: int = 2026, out_dir="results/day11") -> dict:
+def run(iterations: int = 6000, lbfgs_iterations: int = 0, seed: int = 2026, out_dir="results/day11",
+        return_model: bool = False):
+    """Train and score. With return_model=True, returns (metrics, model) so other scorers can be used too."""
     try:
         import deepxde as dde
     except ImportError as exc:
@@ -112,7 +115,7 @@ def run(iterations: int = 6000, lbfgs_iterations: int = 0, seed: int = 2026, out
     out.mkdir(parents=True, exist_ok=True)
     (out / "deepxde_plate_2d.json").write_text(json.dumps({"metrics": metrics, "history": hist}, indent=2,
                                                           default=float), encoding="utf-8")
-    return metrics
+    return (metrics, Kelvin()) if return_model else metrics
 
 
 if __name__ == "__main__":

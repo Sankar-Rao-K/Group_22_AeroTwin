@@ -13,6 +13,7 @@ Every variant is scored twice:
     aligned  evaluate_plate_aligned(): Babur's 0.5 mm grid with the band ends on nodes, at 1, 2, 5, 10 s,
              with errors near and away from the band ends; skipped if evaluation.py doesn't have it yet
 Writes results/day12/<variant>.json, results/day12/summary.json and results/day12/summary.md.
+Day 13: the variant files keep every legacy metric and the loss history, so scripts/submit_runs.py can store them.
 Nothing here is a result until a full run has finished and someone has looked at it.
 """
 from __future__ import annotations
@@ -33,7 +34,8 @@ ALIGNED_KEYS = ("rmse_K", "warmed_rmse_K", "away_rmse_K", "away_max_abs_K", "nea
 
 
 def score(model, config) -> dict:
-    out = {"legacy": {k: evaluation.evaluate_plate(model, config)["metrics"][k] for k in LEGACY_KEYS}}
+    # Day 13: keep every legacy metric (case, mae_K, rel_l2_rise, hashes ...), so a run can be stored by the API.
+    out = {"legacy": evaluation.evaluate_plate(model, config)["metrics"]}
     if hasattr(evaluation, "evaluate_plate_aligned"):
         m = evaluation.evaluate_plate_aligned(model, config)["metrics"]
         out["aligned"] = {k: m[k] for k in ALIGNED_KEYS}
@@ -62,8 +64,9 @@ def run_deepxde(config: dict, steps: int, seed: int, out_dir: Path) -> dict:
         return {"variant": "deepxde", "skipped": "DeepXDE is not installed (see docs/deepxde_setup.md)"}
     from src.pinn.deepxde_plate import run
     metrics, model = run(iterations=steps, seed=seed, out_dir=out_dir, return_model=True)
+    saved = json.loads((Path(out_dir) / "deepxde_plate_2d.json").read_text(encoding="utf-8"))
     return {"variant": "deepxde", "steps": steps, "seed": seed, "train_seconds": metrics["train_seconds"],
-            **score(model, config)}
+            **score(model, config), "history": saved.get("history", [])}
 
 
 def table(rows: list) -> str:

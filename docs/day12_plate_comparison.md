@@ -56,3 +56,19 @@ All errors are in kelvin. Smoke-run numbers are not results.
 - **ours vs DeepXDE:** with the same network size, loss weights and seed, the two should land in the same range. A
   big gap would point at a difference in sampling or optimisation that we should understand before Week 3.
 - **near-junction errors** will be large for everyone. They show where the problem is hardest, not which model is best.
+
+## Day 13: storing the results
+
+After the full run, the results can go into the API's database, where the dashboard's Runs view shows them:
+
+```powershell
+uvicorn api.main:app                                   # in another window
+python -m scripts.submit_runs results/day12 --dry-run  # checks every record with the API's own validator
+python -m scripts.submit_runs results/day12            # stores band, depth and deepxde
+```
+
+- The variant files now keep every legacy metric, including `mae_K`, `rel_l2_rise` and `case`, because the API
+  requires them.
+- DeepXDE's loss history starts at step 0, which the API rejects (steps start at 1), so that record is dropped.
+- Smoke runs (fewer than 1000 steps) are refused unless `--allow-smoke` is given. That flag is for demos and tests
+  only, so a 30-step check can't appear in the run list as a result.

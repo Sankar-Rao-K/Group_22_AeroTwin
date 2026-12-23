@@ -5,17 +5,8 @@
 
 ## The merge
 
-Shankar put all four branches together on an `integration` branch and opened a pull request into `main`. I went
-through it before merging:
-
-- the list of merged commits
-- the conflict choices: Babur's `evaluation.py` (it keeps my Day 10 functions and adds input checks), Babur's
-  `problems.py` (Ritika's file plus his two Day 8 fixes), the shared `.gitignore`
-- the files moved out of the top level, including my Day 10 and 11 files that had landed there
-- the test run in the description
-
-Then I merged it. After that I brought `main` into my own branch, so its top level is clean for the first time since
-Day 7.
+Shankar put all four branches together on an `integration` branch and opened pull request #2 into `main`. It wasn't
+merged on Day 12. Reviewing and merging it became the first job of Day 13 (see `Day 13/pavan.md`).
 
 ## The comparison script
 
@@ -56,7 +47,7 @@ python -m pytest
 python -m scripts.compare_plate_runs --smoke
 ```
 
-The full suite passes (219 tests on `main` plus today's files), and the smoke run prints a table with three rows.
+The full suite passes, and the smoke run prints a table with three rows.
 
 ## Open points
 

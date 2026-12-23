@@ -22,8 +22,9 @@ def test_band_variant_is_scored(rows):
     out, rs = rows
     band = rs[0]
     assert band["variant"] == "band" and band["status"] == "smoke"
-    assert set(band["legacy"]) == {"rmse_K", "warmed_rmse_K", "final_max_abs_K", "max_abs_K"}
-    assert all(v >= 0 for v in band["legacy"].values())
+    assert {"rmse_K", "warmed_rmse_K", "final_max_abs_K", "max_abs_K", "mae_K", "rel_l2_rise"} <= set(band["legacy"])
+    assert band["legacy"]["case"] == "plate_partial_2d"          # Day 13: full metrics kept, so the API can store the run
+    assert all(band["legacy"][k] >= 0 for k in ("rmse_K", "warmed_rmse_K", "final_max_abs_K", "max_abs_K"))
     saved = json.loads((out / "band.json").read_text())
     assert saved["history"] and "history" not in band          # history kept in the file, not the summary
 

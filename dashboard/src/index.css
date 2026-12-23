@@ -70,3 +70,21 @@ body { margin: 0; }
 .plate-options button { padding: 4px 6px; border: 1px solid rgba(255,255,255,.18); border-radius: 6px; background: rgba(15, 23, 42, .88); color: var(--muted); font: inherit; font-size: .74rem; cursor: pointer; }
 .plate-options button.active { background: #1d4ed8; color: #fff; }
 .plate-options button:disabled { opacity: .45; cursor: not-allowed; }
+/* Day 13: stored runs */
+.runs-panel { position: absolute; inset: 0; overflow: auto; padding: 34px 40px 70px; background: #f8fafc; color: #0f172a; }
+.runs-head { display: flex; justify-content: space-between; gap: 24px; align-items: flex-start; margin-bottom: 14px; }
+.runs-head h2 { margin: 0 0 4px; font-size: 1.15rem; }
+.runs-head p { margin: 0; max-width: 620px; color: #475569; font-size: .84rem; line-height: 1.45; }
+.runs-controls { display: flex; gap: 10px; align-items: center; font-size: .8rem; color: #334155; flex-wrap: wrap; }
+.runs-controls select, .runs-controls button { margin-left: 4px; padding: 4px 8px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; color: #0f172a; font: inherit; }
+.runs-controls button { cursor: pointer; }
+.runs-empty { padding: 26px; border: 1px dashed #cbd5e1; border-radius: 10px; color: #475569; background: #fff; }
+.runs-warning { margin: 0 0 10px; padding: 8px 12px; border-left: 3px solid #f59e0b; background: #fffbeb; color: #78350f; font-size: .82rem; }
+.runs-table { width: 100%; border-collapse: collapse; background: #fff; font-size: .82rem; font-variant-numeric: tabular-nums; }
+.runs-table th, .runs-table td { padding: 7px 9px; border-bottom: 1px solid #e2e8f0; text-align: left; white-space: nowrap; }
+.runs-table th { background: #f1f5f9; font-weight: 600; color: #334155; }
+.runs-table tr.smoke td { color: #94a3b8; }
+.runs-table .badge { margin-left: 6px; padding: 1px 6px; border-radius: 999px; background: #e2e8f0; color: #475569; font-size: .7rem; }
+.runs-bar-col { width: 22%; min-width: 140px; }
+.runs-bar { height: 10px; border-radius: 3px; background: #6366f1; min-width: 2px; }
+.runs-table tr.smoke .runs-bar { background: #cbd5e1; }

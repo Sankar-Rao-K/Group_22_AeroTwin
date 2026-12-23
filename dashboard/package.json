@@ -8,7 +8,7 @@
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "node --test src/colormap.test.js src/points.test.js src/profileSource.test.js src/plateSource.test.js"
+    "test": "node --test src/colormap.test.js src/points.test.js src/profileSource.test.js src/plateSource.test.js src/runsSource.test.js"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

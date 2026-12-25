@@ -1,2 +1,2 @@
-﻿# Day 2
-Thermal problem review and sensor layout planning.
+﻿# Day 02
+Config setup: blade spec and material parameters.

@@ -1,2 +1,2 @@
-﻿# Day 6
+﻿# Day 06
 Exploratory analysis of reference temperature data.

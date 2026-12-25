@@ -1,2 +1,2 @@
-﻿# Day 4
-Geometry setup and 2D plate domain review.
+﻿# Day 04
+Geometry setup and 2D plate domain specification.

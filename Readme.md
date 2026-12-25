@@ -60,14 +60,22 @@ The heated edge rises from 300 K to 800 K over 1 s and then holds; the far edge 
 
 Details: `docs/governing_equations.md`, `docs/boundary_conditions.md`, `docs/conventions.md`.
 
-## Where things stand (22 Dec 2026, Week 2)
+## Where things stand (24 Dec 2026, end of Week 2)
 
+- **On `main`** (pull request #2, merged 24 Dec): everyone's Days 1–11. Days 12–14 are on the four branches and come
+  into `main` with the next integration pull request.
 - Reference solver validated:
   - the rod converges at second order
   - for the partly heated plate, the edges of the heated band need a finer, aligned grid (`Day 11/babur.md`)
-- PINN training loop, evaluation, DeepXDE version and the training-point audits are in place and tested
-- **Training runs are still to do**, so no PINN accuracy numbers are claimed yet
-- API and dashboard run locally; the dashboard falls back to a static file when the API is off
+  - errors are scored separately near and away from the band ends (`Day 12/babur.md`)
+- PINN training loop, evaluation, DeepXDE version, a three-way plate comparison script and the training-point audits
+  are in place and tested
+- **Training runs are still to do**, so no PINN accuracy numbers are claimed yet. When there are results,
+  `scripts/submit_runs.py` stores them through the API and the dashboard's Runs view lists them.
+- Frontend, API and database work together: four dashboard views, reference data and stored runs from the API,
+  SQLite behind it. To show it in a review, follow `docs/mid_review_demo.md`.
+- Material question measured, not decided: INCONEL 718's conductivity rises by a factor of 1.69 over 300–800 K
+  (SMC-045 Table 5). See `docs/conductivity_vs_temperature.md` (Ritika, Day 13).
 
 Known simplifications:
 

@@ -34,3 +34,4 @@ Data files (rebuilt from the repository root):
 | `public/data/profile_10s.csv`, `profile_metadata.json` | Babur's reference runner (`profile_10s.csv`) |
 | `public/data/blade_points.json` | `python -m scripts.export_blade_points --seed 2026` |
 | `public/data/plate_partial_10s.json` | `python -m scripts.export_plate_field` (same code as the API's plate endpoint) |
+| `public/data/sensor_layout.json` | `python -m scripts.export_sensor_layout` (copy of Ritika's `config/sensor_layout.json`) |

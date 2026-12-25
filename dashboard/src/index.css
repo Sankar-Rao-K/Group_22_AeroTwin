@@ -70,6 +70,12 @@ body { margin: 0; }
 .plate-options button { padding: 4px 6px; border: 1px solid rgba(255,255,255,.18); border-radius: 6px; background: rgba(15, 23, 42, .88); color: var(--muted); font: inherit; font-size: .74rem; cursor: pointer; }
 .plate-options button.active { background: #1d4ed8; color: #fff; }
 .plate-options button:disabled { opacity: .45; cursor: not-allowed; }
+/* Day 15: mock sensors on the plate */
+.sensor-marker { position: absolute; width: 9px; height: 9px; margin: 0 0 -5px -5px; border-radius: 50%; background: #22d3ee; border: 1.5px solid #0f172a; pointer-events: auto; }
+.sensor-marker span { position: absolute; left: 4px; bottom: 9px; color: #e0f2fe; font-size: .66rem; font-weight: 600; text-shadow: 0 0 3px #0f172a, 0 0 3px #0f172a; white-space: nowrap; }
+.sensor-list { display: grid; gap: 1px; margin-top: 4px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.12); }
+.sensor-list label { display: flex; align-items: center; gap: 6px; font-size: .76rem; color: #e2e8f0; cursor: pointer; }
+.sensor-list small { font-variant-numeric: tabular-nums; }
 /* Day 13: stored runs */
 .runs-panel { position: absolute; inset: 0; overflow: auto; padding: 34px 40px 70px; background: #f8fafc; color: #0f172a; }
 .runs-head { display: flex; justify-content: space-between; gap: 24px; align-items: flex-start; margin-bottom: 14px; }

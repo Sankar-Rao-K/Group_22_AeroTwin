@@ -1,2 +1,2 @@
-﻿# Day 7
-Boundary condition checks and heat flux review.
+﻿# Day 07
+Core source modules (geometry, physics, pinn).

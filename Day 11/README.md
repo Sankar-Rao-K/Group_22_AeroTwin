@@ -1,2 +1,2 @@
 ﻿# Day 11
-Mock sensor noise modeling (0%, 1%, 5%).
+Mock sensor noise modeling and unit tests.

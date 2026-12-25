@@ -1,2 +1,2 @@
-﻿# Day 3
-Sensor grid design and mock data contract.
+﻿# Day 03
+Documentation: boundary conditions, domain, and materials.

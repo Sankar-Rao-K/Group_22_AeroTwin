@@ -1,0 +1,31 @@
+{
+  "source": "local test client; no model run submitted",
+  "health": {
+    "status": "ok",
+    "service": "aerotwin-reference",
+    "prototype": true
+  },
+  "rod": {
+    "time_s": 2.0,
+    "shape": [
+      51
+    ],
+    "temperature_min_K": 300.0,
+    "temperature_max_K": 800.0,
+    "source": "finite_difference_reference"
+  },
+  "plate": {
+    "time_s": 10.0,
+    "shape": [
+      26,
+      51
+    ],
+    "temperature_min_K": 300.0,
+    "temperature_max_K": 800.0,
+    "source": "finite_difference_reference"
+  },
+  "invalid_time_http_status": 422,
+  "run_registry": {
+    "runs": []
+  }
+}

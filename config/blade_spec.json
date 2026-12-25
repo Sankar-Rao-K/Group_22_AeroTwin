@@ -1,0 +1,15 @@
+{
+  "status": "sourced (simplified)",
+  "profile": "NACA 0012",
+  "chord": 0.0424,
+  "span": 0.0628,
+  "units": "m",
+  "frame": "x along the chord from the leading edge, y across the thickness, z along the span from the root",
+  "source": "NASA CR-165608 (PWA-5594-171), Thulin, Howe and Singer, Pratt & Whitney Aircraft Group, 'Energy Efficient Engine High-Pressure Turbine Detailed Design Report', NTRS document 19840020719. Blade section figures 4.2.2-7 (root) to 4.2.2-11 (tip): root radius 34.742 cm, tip radius 41.018 cm, root chord 4.242 cm. Span = tip radius - root radius = 6.28 cm.",
+  "check": "Values read from the text layer of the NTRS PDF (scanned, OCR). Confirm them on the original figures (pages 16-18).",
+  "simplifications": [
+    "symmetric NACA 0012 section instead of the real cambered turbine airfoil",
+    "constant chord along the span (the real blade tapers from root to tip)",
+    "no twist, solid (no internal cooling passages)"
+  ]
+}

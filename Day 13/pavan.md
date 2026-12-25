@@ -1,30 +1,14 @@
 # Day 13 (Wed 23 Dec 2026): Pavan
 
 **Role:** team lead, governing equations and PINN
-**Today:** merged everyone's work into `main`, brought it into my branch, and made training results storable in the database
+**Today:** made training results storable in the database
 
-## Merging pull request #2
+## Pull request #2 and syncing
 
-Shankar's pull request #2 brings all four branches (Days 1–11) into `main`. I checked its description against the
-"Files changed" tab, including:
+Shankar's pull request #2 (all four branches, Days 1–11, into `main`) was still open at the end of Day 13, so my
+branch wasn't synced either. Both happened on Day 14 (see `Day 14/pavan.md`).
 
-- the conflict choices
-- that my Day 10 and 11 files were moved into `src/pinn/`, `tests/` and `docs/`, not deleted
-
-Then I merged it with **Create a merge commit**. `main` now holds the whole project for the first time.
-
-## Bringing main into my branch
-
-My branch had Day 12 files on top of the old top-level layout, so the sync had one conflict, in
-`src/pinn/deepxde_plate.py`:
-
-- My Day 12 upload had changed an older copy of the file in `src/pinn/`.
-- `main` had meanwhile moved my Day 11 version there.
-
-The Day 12 version is the Day 11 version plus the `return_model` option, so I kept it (three small blocks in the
-web conflict editor). After the merge, my branch's top level is clean.
-
-I also corrected my Day 12 log. It said I had merged the pull request on Day 12, which wasn't true.
+My Day 12 log is corrected in the same way: it said I had merged the pull request on Day 12, which wasn't true.
 
 ## Storing results
 

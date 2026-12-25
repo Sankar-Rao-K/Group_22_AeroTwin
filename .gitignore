@@ -1,3 +1,4 @@
+# Shared by all four branches (same file everywhere, so merges never conflict on it)
 __pycache__/
 *.py[cod]
 .pytest_cache/
@@ -7,8 +8,11 @@ venv/
 .env
 node_modules/
 dashboard/dist/
+dist/
 data/*.npz
 results/*.db
+*.pt
+*.pth
 logs/
 .DS_Store
 Thumbs.db

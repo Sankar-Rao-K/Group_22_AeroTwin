@@ -1,0 +1,12 @@
+# Line endings: store text as LF so Windows uploads and Linux checkouts merge cleanly.
+* text=auto eol=lf
+# Data files keep their exact bytes (their SHA-256 is recorded in data/metadata.json).
+*.csv -text
+*.png binary
+*.jpg binary
+*.stl binary
+*.pdf binary
+*.zip binary
+*.pt binary
+*.npz binary
+*.db binary

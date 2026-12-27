@@ -1,0 +1,7 @@
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.npz
+*.pt
+*.pth

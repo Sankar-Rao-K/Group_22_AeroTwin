@@ -89,7 +89,9 @@ def test_points_are_packed_towards_the_heated_edge_and_early_times(problem):
 
 def test_blade_thickness_comes_from_the_profile_code(config):
     blade = Blade3D(config, load_blade_spec(), SIZES)       # used to fail: KeyError 'max_thickness_ratio'
-    assert blade.upper[1] == pytest.approx(0.5 * 0.12 * 0.0424)
+    # 0.501, not 0.5: the closed-trailing-edge NACA curve is slightly thicker than 12 %, so a bound of exactly
+    # half the nominal thickness left some surface points outside the domain (Babur's Day 8 fix)
+    assert blade.upper[1] == pytest.approx(0.501 * 0.12 * 0.0424)
     assert blade.hot_x == pytest.approx(0.1 * 0.0424)
 
 

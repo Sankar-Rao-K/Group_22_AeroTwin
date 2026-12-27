@@ -1,21 +1,14 @@
 # Day 15 (Fri 25 Dec 2026): Shankar
 
 **Role:** geometry, grids and visualisation
-**Today:** get `main` up to date and Pavan's branch synced, commit yesterday's files, then start Week 3 in the
-dashboard: show where the mock sensors sit on the plate.
+**Today:** commit yesterday's files, then start Week 3 in the dashboard: show where the mock sensors sit on the
+plate.
 
-## Merging pull request #2
+## `main` and Pavan's sync: not done today
 
-Pull request #2 (all four branches, Days 1–11, into `main`) had been open since 22 Dec. GitHub had reported it "Able
-to merge" since Day 12, the review looks at `main`, and the rest of the day depended on it. As the repository owner,
-and after telling Pavan, I merged it with **Create a merge commit**.
-
-## Pavan's sync
-
-I ran `sync_pavan.sh` (written on Day 14). It made `pavan-sync`, his branch with `main` merged in and the
-stray top-level `deepxde_plate.py` removed, and pushed it for him to merge.
-
-My Day 14 files (the demo script and the README status) went in as a separate commit before today's.
+I didn't get to merging pull request #2 or running `sync_pavan.sh` on Day 15. My Day 14 and Day 15 files went in
+as one commit ("updated work"). Both steps were done on 27 Dec; see `Day 17/sankar.md`. _(This section was corrected
+on 27 Dec: the first version said they were done.)_
 
 ## Sensors on the plate view
 

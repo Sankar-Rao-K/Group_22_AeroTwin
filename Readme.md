@@ -60,9 +60,9 @@ The heated edge rises from 300 K to 800 K over 1 s and then holds; the far edge 
 
 Details: `docs/governing_equations.md`, `docs/boundary_conditions.md`, `docs/conventions.md`.
 
-## Where things stand (24 Dec 2026, end of Week 2)
+## Where things stand (end of Week 2)
 
-- **On `main`** (pull request #2, merged 24 Dec): everyone's Days 1–11. Days 12–14 are on the four branches and come
+- **On `main`** (merged 27 Dec): everyone's Days 1–11. Days 12–14 are on the four branches and come
   into `main` with the next integration pull request.
 - Reference solver validated:
   - the rod converges at second order

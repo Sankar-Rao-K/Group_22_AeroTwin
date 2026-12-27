@@ -18,15 +18,64 @@ from src.sensors import (
 )
 
 
-def synthetic_plate_temperature(coords: np.ndarray, t_hot: float = 1100.0, t_cold: float = 300.0) -> np.ndarray:
-    """Smooth analytical thermal decay profile for quick mock sensor verification.
+def load_reference_2d_snapshot(csv_path: Path, target_time_s: float | None = None) -> tuple[np.ndarray, np.ndarray, np.ndarray, float]:
+    """Load a single time snapshot from reference_2d_default_sample.csv as a 2D grid."""
+    rows: list[tuple[float, float, float, float]] = []
+    with csv_path.open("r", encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f)
+        for r in reader:
+            rows.append((float(r["x_m"]), float(r["y_m"]), float(r["time_s"]), float(r["temperature_K"])))
 
-    Replace this with interpolated 2D reference solver temperatures once wired
-    to data/reference_2d_default_sample.csv.
-    """
-    x = coords[:, 0]
-    x_max = max(float(np.max(x)), 1e-9)
-    return t_cold + (t_hot - t_cold) * np.exp(-3.0 * (x / x_max))
+    if not rows:
+        raise ValueError(f"No data rows found in {csv_path}")
+
+    arr = np.array(rows, dtype=float)
+    times = np.unique(arr[:, 2])
+    chosen_t = float(times[-1]) if target_time_s is None else float(times[np.argmin(np.abs(times - target_time_s))])
+
+    snap = arr[np.isclose(arr[:, 2], chosen_t)]
+    xs = np.unique(snap[:, 0])
+    ys = np.unique(snap[:, 1])
+
+    grid = np.empty((ys.size, xs.size), dtype=float)
+    x_idx = {x: i for i, x in enumerate(xs)}
+    y_idx = {y: j for j, y in enumerate(ys)}
+    for x, y, _, temp in snap:
+        grid[y_idx[y], x_idx[x]] = temp
+
+    return xs, ys, grid, chosen_t
+
+
+def interpolate_2d_temperatures(coords: np.ndarray, xs: np.ndarray, ys: np.ndarray, grid: np.ndarray) -> np.ndarray:
+    """Bilinear interpolation of 2D solver temperatures at sensor (x, y) coordinates."""
+    temps = np.empty(coords.shape[0], dtype=float)
+    for k, (x, y) in enumerate(coords):
+        xc = float(np.clip(x, xs[0], xs[-1]))
+        yc = float(np.clip(y, ys[0], ys[-1]))
+
+        i1 = int(np.searchsorted(xs, xc, side="right"))
+        i0 = max(i1 - 1, 0)
+        i1 = min(i1, xs.size - 1)
+
+        j1 = int(np.searchsorted(ys, yc, side="right"))
+        j0 = max(j1 - 1, 0)
+        j1 = min(j1, ys.size - 1)
+
+        tx = 0.0 if xs[i1] == xs[i0] else (xc - xs[i0]) / (xs[i1] - xs[i0])
+        ty = 0.0 if ys[j1] == ys[j0] else (yc - ys[j0]) / (ys[j1] - ys[j0])
+
+        t00 = grid[j0, i0]
+        t10 = grid[j0, i1]
+        t01 = grid[j1, i0]
+        t11 = grid[j1, i1]
+
+        temps[k] = (
+            (1.0 - tx) * (1.0 - ty) * t00
+            + tx * (1.0 - ty) * t10
+            + (1.0 - tx) * ty * t01
+            + tx * ty * t11
+        )
+    return temps
 
 
 def write_csv(path: Path, obs: dict) -> None:
@@ -41,9 +90,12 @@ def write_csv(path: Path, obs: dict) -> None:
 
 
 def main() -> None:
+    ref_csv = REPO_ROOT / "data" / "reference_2d_default_sample.csv"
     out_dir = REPO_ROOT / "data" / "mock_sensors"
-    x_bounds = (0.0, 0.1)
-    y_bounds = (0.0, 0.05)
+    xs, ys, grid, chosen_t = load_reference_2d_snapshot(ref_csv)
+
+    x_bounds = (float(xs[0]), float(xs[-1]))
+    y_bounds = (float(ys[0]), float(ys[-1]))
     noise_levels = [0.0, 0.01, 0.05]
     seed = 2026
 
@@ -56,7 +108,7 @@ def main() -> None:
 
     manifest: list[dict] = []
     for layout_name, coords in layouts.items():
-        clean = synthetic_plate_temperature(coords)
+        clean = interpolate_2d_temperatures(coords, xs, ys, grid)
         for nl in noise_levels:
             obs = generate_mock_observations(coords, clean, noise_level=nl, seed=seed)
             tag = f"{int(round(nl * 100))}pct"
@@ -69,11 +121,13 @@ def main() -> None:
                     "n_sensors": int(coords.shape[0]),
                     "noise_level": nl,
                     "seed": seed,
+                    "source": str(ref_csv.relative_to(REPO_ROOT)),
+                    "time_s": chosen_t,
                 }
             )
 
     (out_dir / "metadata.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-    print(f"Generated {len(manifest)} mock sensor datasets in {out_dir}")
+    print(f"Generated {len(manifest)} mock sensor datasets from {ref_csv.name} (t={chosen_t:.3f}s) in {out_dir}")
 
 
 if __name__ == "__main__":

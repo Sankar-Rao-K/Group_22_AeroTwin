@@ -1,0 +1,55 @@
+{
+  "status": "sourced",
+  "material": {
+    "name": "INCONEL alloy 718 (UNS N07718)",
+    "thermal_conductivity": 11.4,
+    "density": 8190.0,
+    "specific_heat_capacity": 435.0,
+    "reference_temperature_C": 21,
+    "source": "Special Metals Corporation, INCONEL alloy 718 technical bulletin, Publication SMC-045: physical constants and thermal properties tables, values at 21 C (70 F).",
+    "units": {
+      "thermal_conductivity": "W/(m K)",
+      "density": "kg/m^3",
+      "specific_heat_capacity": "J/(kg K)"
+    },
+    "open_question": "Values are at 21 C; the run spans 300-800 K. Team to decide: keep, use a mid-range temperature, or make k depend on T."
+  },
+  "geometry": {
+    "length": 0.1,
+    "width": 0.05,
+    "units": "m"
+  },
+  "conditions": {
+    "initial_temperature": 300.0,
+    "hot_boundary_temperature": 800.0,
+    "heating_ramp_seconds": 1.0,
+    "cold_boundary_temperature": 300.0,
+    "left_boundary": "heating_ramp",
+    "right_boundary": "fixed_cold",
+    "top_boundary": "insulated",
+    "bottom_boundary": "insulated",
+    "units": "K, s"
+  },
+  "boundaries": {
+    "status": "proposed by Ritika on 15 Dec 2026; see docs/boundary_conditions.md",
+    "plate_partial": {
+      "heated_y_min_m": 0.015,
+      "heated_y_max_m": 0.035,
+      "unheated_left_boundary": "insulated",
+      "note": "True 2D case. Same keys and limits as Babur's config/partial_heating_proposal.json, so his solve_2d(partial=...) reads this block as it is."
+    },
+    "blade": {
+      "leading_edge": "heating_ramp",
+      "hot_x_over_chord": 0.1,
+      "hot_x_over_chord_basis": "modelling choice for the Week 1 demo, not from a source; mentor question",
+      "root": "insulated",
+      "tip": "insulated",
+      "other_surfaces": "insulated"
+    },
+    "convective": "not used in Week 1: needs a heat transfer coefficient h and a gas temperature (mentor question)"
+  },
+  "simulation": {
+    "duration": 10.0,
+    "units": "s"
+  }
+}

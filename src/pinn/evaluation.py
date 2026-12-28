@@ -87,3 +87,54 @@ def evaluate_plate(model,config,nx=51,ny=26,requested_dt=.1,partial=None,*,batch
     if partial:
         m["heated_band_m"] = [partial["heated_y_min_m"],partial["heated_y_max_m"]]
     return {"metrics":m,"x_m":x,"y_m":y,"time_s":t,"reference_K":ref,"prediction_K":pred}
+
+
+def junction_distance(x, y, config):
+    """Euclidean distance (m) to the two boundary-type junctions at x=0."""
+    p = config["boundaries"]["plate_partial"]
+    x, y = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
+    if not np.isfinite(x).all() or not np.isfinite(y).all():
+        raise ValueError("coordinates must be finite")
+    return np.minimum(np.hypot(x, y-p["heated_y_min_m"]),
+                      np.hypot(x, y-p["heated_y_max_m"]))
+
+
+def evaluate_plate_aligned(model, config, *, max_spacing_m=.0005,
+                           requested_dt=.00625, sample_times=None,
+                           exclusion_m=.005, batch_size=8192):
+    """Score kelvin predictions on the aligned partial-heating reference.
+
+    Only selected time snapshots are stored. Near means distance < exclusion_m;
+    away includes the threshold. Empty subsets produce null error metrics.
+    """
+    from ..solver.plate_refinement import aligned_plate_counts, solve_partial_snapshots
+
+    if not np.isfinite(exclusion_m) or exclusion_m < 0:
+        raise ValueError("exclusion_m must be finite and nonnegative")
+    if sample_times is None:
+        duration = float(config["simulation"]["duration"])
+        sample_times = sorted(set([s for s in (1., 2., 5., 10.) if s <= duration]+[duration]))
+    nx, ny = aligned_plate_counts(config, max_spacing_m)
+    x, y, t, ref, grid = solve_partial_snapshots(config, nx, ny, requested_dt, sample_times)
+    pred = _predict(model, space_time_points(x, t, y=y), ref.shape, batch_size)
+    t0 = float(config["conditions"]["initial_temperature"])
+    metrics = _metrics(pred, ref, t0)
+    X, Y = np.meshgrid(x, y, indexing="xy")
+    near = junction_distance(X, Y, config) < exclusion_m
+    for name, mask in (("near", near), ("away", ~near)):
+        subset = error_metrics(pred[:, mask], ref[:, mask], t0) if mask.any() else {
+            k: None for k in error_metrics(pred, ref, t0)}
+        metrics.update({f"{name}_{k}": v for k, v in subset.items()})
+        metrics[f"{name}_node_fraction"] = float(mask.mean())
+        metrics[f"{name}_sample_count"] = int(mask.sum()*len(t))
+    p = config["boundaries"]["plate_partial"]
+    metrics.update(grid)
+    metrics.update({"case": "plate_partial_2d", "evaluation_grid": "aligned",
+                    "shape": list(ref.shape), "nt": len(t), "sample_times_s": t.tolist(),
+                    "max_time_s": float(t[-1]), "exclusion_m": float(exclusion_m),
+                    "heated_band_m": [p["heated_y_min_m"], p["heated_y_max_m"]],
+                    "alpha_m2_s": thermal_diffusivity(config),
+                    "config_sha256": hashlib.sha256(json.dumps(config, sort_keys=True).encode()).hexdigest(),
+                    "reference_sha256": hashlib.sha256(np.ascontiguousarray(ref, dtype="<f8").tobytes()).hexdigest()})
+    return {"metrics": metrics, "x_m": x, "y_m": y, "time_s": t,
+            "reference_K": ref, "prediction_K": pred}

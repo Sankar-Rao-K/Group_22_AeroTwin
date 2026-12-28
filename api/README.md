@@ -18,7 +18,7 @@ Open http://127.0.0.1:8000/docs for interactive OpenAPI documentation.
 | GET /reference/rod/profile?t=2 | x_m, temperature_K, time_s for the dashboard |
 | GET /reference/plate/field?t=10&case=partial | x_m, y_m and temperature_K[y][x] |
 | POST /runs/pinn | Store Pavan's metrics/history JSON |
-| GET /runs/pinn | List record IDs, latest first |
+| GET /runs/pinn | List IDs and compact metrics summaries, latest first |
 | GET /runs/pinn/{id} | Retrieve the stored result |
 
 For reference queries, omitting t returns the configured final time; an out-of-range time returns HTTP 422. Off-grid time uses linear interpolation between adjacent solver levels. The response identifies the finite-difference source and interpolation bracket, uses metres, seconds and kelvin, includes a configuration hash, and explicitly marks it as not a blade solution. It uses the same Day 7 grids and solver rather than outdated CSVs.
@@ -35,4 +35,24 @@ The expected structure is the team's `{"metrics": {...}, "history": [...]}` form
 Tests:
 ```bash
 python -m unittest discover -s tests -p 'test_reference_api.py' -v
+```
+
+
+## Day 13: dashboard run listing
+
+`GET /runs/pinn?case=plate_partial_2d&limit=20` filters before limiting; omit
+`case` to list all cases. Supported values: `rod_1d`, `rod_1d_day9`,
+`plate_partial_2d`, `plate_default_2d`. Invalid cases and limits return 422.
+Each record contains `id`, `created_at`, `case`, `provenance` and a
+`summary` with `variant`, `status`, `seed`, `adam_steps`, `rmse_K`,
+`mae_K`, `max_abs_K`, `warmed_rmse_K`, `aligned_away_rmse_K` and
+`aligned_near_max_abs_K`. Missing optional fields are null. Aligned fields
+are extracted from the submitted `metrics.aligned` object. The full
+metrics/history remain available at `GET /runs/pinn/{id}`. Summaries are
+unverified submissions, not evidence of model accuracy.
+
+Run the isolated end-to-end fixture check from the repository root:
+```bash
+python -m scripts.check_api_integration
+python -m unittest discover -s tests -p test_run_listing.py -v
 ```

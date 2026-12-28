@@ -1,0 +1,63 @@
+{
+  "provenance": "isolated synthetic API fixtures; not real training or browser e2e",
+  "passed": 14,
+  "total": 14,
+  "checks": [
+    {
+      "check": "health",
+      "passed": true
+    },
+    {
+      "check": "configuration fingerprint",
+      "passed": true
+    },
+    {
+      "check": "rod reference",
+      "passed": true
+    },
+    {
+      "check": "legacy plate",
+      "passed": true
+    },
+    {
+      "check": "aligned plate",
+      "passed": true
+    },
+    {
+      "check": "invalid reference query",
+      "passed": true
+    },
+    {
+      "check": "dashboard CORS",
+      "passed": true
+    },
+    {
+      "check": "empty registry",
+      "passed": true
+    },
+    {
+      "check": "submit synthetic fixtures",
+      "passed": true
+    },
+    {
+      "check": "compact summaries",
+      "passed": true
+    },
+    {
+      "check": "filter before limit",
+      "passed": true
+    },
+    {
+      "check": "run detail",
+      "passed": true
+    },
+    {
+      "check": "SQLite persistence",
+      "passed": true
+    },
+    {
+      "check": "invalid submission, filter and unknown run",
+      "passed": true
+    }
+  ]
+}

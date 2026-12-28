@@ -58,8 +58,9 @@ def create_app(*, db_path=None, config=None):
         return store.get(run_id)
 
     @app.get("/runs/pinn")
-    def list_pinn(limit:int=Query(default=50,ge=1,le=200)):
-        return {"runs":store.list(limit)}
+    def list_pinn(limit:int=Query(default=50,ge=1,le=200),
+                  case:Literal["rod_1d","rod_1d_day9","plate_partial_2d","plate_default_2d"]|None=None):
+        return {"runs":store.list(limit,case)}
 
     @app.get("/runs/pinn/{run_id}")
     def get_pinn(run_id:int):

@@ -51,6 +51,25 @@ def validate_payload(payload):
     return serialized
 
 
+def _summary(metrics):
+    """Stable list contract; absent or malformed optional values become null."""
+    aligned = metrics.get("aligned")
+    if not isinstance(aligned, dict):
+        aligned = {}
+    def numeric(value):
+        return value if _number(value) and value >= 0 else None
+    return {
+        "variant": metrics.get("variant") if isinstance(metrics.get("variant"), str) else None,
+        "status": metrics.get("status") if isinstance(metrics.get("status"), str) else None,
+        "seed": metrics.get("seed"),
+        "adam_steps": metrics.get("adam_steps"),
+        **{key: numeric(metrics.get(key)) for key in
+           ("rmse_K", "mae_K", "max_abs_K", "warmed_rmse_K")},
+        "aligned_away_rmse_K": numeric(aligned.get("away_rmse_K")),
+        "aligned_near_max_abs_K": numeric(aligned.get("near_max_abs_K")),
+    }
+
+
 class RunStore:
     def __init__(self,path):
         self.path=Path(path)
@@ -83,8 +102,18 @@ class RunStore:
         return {"id":row["id"],"created_at":row["created_at"],"case":row["case_name"],
                 "provenance":"unverified_user_submission",**json.loads(row["payload"])}
 
-    def list(self,limit):
+    def list(self,limit,case=None):
+        if case is not None and case not in ALLOWED_CASES:
+            raise ValueError("unrecognized case filter")
+        sql = "SELECT id,created_at,case_name,payload FROM pinn_runs"
+        params = []
+        if case is not None:
+            sql += " WHERE case_name=?"
+            params.append(case)
+        sql += " ORDER BY id DESC LIMIT ?"
+        params.append(limit)
         with closing(self.connect()) as con:
-            rows=con.execute("SELECT id,created_at,case_name FROM pinn_runs ORDER BY id DESC LIMIT ?",(limit,)).fetchall()
+            rows=con.execute(sql,params).fetchall()
         return [{"id":r["id"],"created_at":r["created_at"],"case":r["case_name"],
-                 "provenance":"unverified_user_submission"} for r in rows]
+                 "provenance":"unverified_user_submission",
+                 "summary":_summary(json.loads(r["payload"])["metrics"])} for r in rows]

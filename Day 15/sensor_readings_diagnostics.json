@@ -1,0 +1,106 @@
+{
+  "provenance": "synthetic finite-difference readings; not physical sensor observations",
+  "layout_sha256": "52d07e1206b57be7579c93afae9d81345a63495ad57068310388fad14ed054ab",
+  "config_sha256": "559d03b128b003cc978c682d91742105c0394825e9316e1555fb03142b3a995d",
+  "reference_grid": {
+    "nx": 401,
+    "ny": 201,
+    "dx_m": 0.00025,
+    "dy_m": 0.00025,
+    "dt_s": 0.0015625,
+    "time_steps": 6400,
+    "diffusion_number_sum": 0.15999326344153933,
+    "heated_node_count": 81,
+    "heated_node_min_m": 0.015,
+    "heated_node_max_m": 0.035,
+    "boundary_aligned": true
+  },
+  "sensor_count": 6,
+  "sample_times_s": [
+    0.5,
+    1.0,
+    1.5,
+    2.0,
+    2.5,
+    3.0,
+    3.5,
+    4.0,
+    4.5,
+    5.0,
+    5.5,
+    6.0,
+    6.5,
+    7.0,
+    7.5,
+    8.0,
+    8.5,
+    9.0,
+    9.5,
+    10.0
+  ],
+  "reading_count": 120,
+  "seed": 2026,
+  "noise_std_K": 1.0,
+  "observed_noise_rmse_K": 1.018769712287434,
+  "interpolation": "bilinear spatial; linear temporal",
+  "grid_discrepancies": {
+    "legacy_2mm": {
+      "grid": {
+        "nx": 51,
+        "ny": 26,
+        "dx_m": 0.002,
+        "dy_m": 0.002,
+        "dt_s": 0.1,
+        "time_steps": 100,
+        "diffusion_number_sum": 0.15999326344153933,
+        "heated_node_count": 10,
+        "heated_node_min_m": 0.016,
+        "heated_node_max_m": 0.034,
+        "boundary_aligned": false
+      },
+      "max_abs_K": 11.53629108192655,
+      "rmse_K": 3.72579607508216,
+      "peak_sensor": "S2",
+      "peak_time_s": 1.5
+    },
+    "aligned_1mm": {
+      "grid": {
+        "nx": 101,
+        "ny": 51,
+        "dx_m": 0.001,
+        "dy_m": 0.001,
+        "dt_s": 0.025,
+        "time_steps": 400,
+        "diffusion_number_sum": 0.15999326344153933,
+        "heated_node_count": 21,
+        "heated_node_min_m": 0.015,
+        "heated_node_max_m": 0.035,
+        "boundary_aligned": true
+      },
+      "max_abs_K": 4.225881815348885,
+      "rmse_K": 1.3481091920457808,
+      "peak_sensor": "S6",
+      "peak_time_s": 10.0
+    },
+    "aligned_0.5mm": {
+      "grid": {
+        "nx": 201,
+        "ny": 101,
+        "dx_m": 0.0005,
+        "dy_m": 0.0005,
+        "dt_s": 0.00625,
+        "time_steps": 1600,
+        "diffusion_number_sum": 0.15999326344153933,
+        "heated_node_count": 41,
+        "heated_node_min_m": 0.015,
+        "heated_node_max_m": 0.035,
+        "boundary_aligned": true
+      },
+      "max_abs_K": 1.4140522784727523,
+      "rmse_K": 0.44423437820130224,
+      "peak_sensor": "S6",
+      "peak_time_s": 10.0
+    }
+  },
+  "csv_sha256": "0eb9b205aee2beaa3efde7dd6f105ad24ad36b2f002151195a34187e0c130927"
+}

@@ -1,21 +1,23 @@
 # Day 15 (Fri 25 Dec 2026): Pavan
 
 **Role:** team lead, governing equations and PINN
-**Today:** bring `main` into my branch. Then the start of Week 3: code that estimates α from sensor readings, and a
+**Today:** the start of Week 3: code that estimates α from sensor readings, and a
 proposed plan for the week.
 
 ## Syncing with main
 
-Shankar merged pull request #2 into `main` this morning, so `main` holds everyone's Days 1–11.
+Pull request #2 was still open on Day 15, so my branch couldn't be synced that day. My branch also can't be synced
+on the website: one of my uploads had changed the top-level copy of `deepxde_plate.py`, which `main` had moved into
+`src/pinn/`, and GitHub's editor can't resolve that kind of conflict.
 
-My branch couldn't be synced on the website. One of my uploads had changed the top-level copy of `deepxde_plate.py`,
-which `main` had moved into `src/pinn/`, and GitHub's editor can't resolve that kind of conflict. Shankar prepared a
+On 27 Dec, Shankar merged Days 1–11 into `main` through a fresh pull request that replaced #2. He also prepared a
 branch, `pavan-sync`, that:
 
 - deletes the stray top-level copy
 - keeps my Day 12 version in `src/pinn/`
 
-I checked its changes and merged it into my branch with a pull request.
+I checked its changes and merged it into my branch the same day. _(This section was corrected on 27 Dec: the first
+version said the sync happened on Day 15.)_
 
 ## Inverse problem
 

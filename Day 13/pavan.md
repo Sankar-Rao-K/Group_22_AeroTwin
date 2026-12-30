@@ -6,7 +6,8 @@
 ## Pull request #2 and syncing
 
 Shankar's pull request #2 (all four branches, Days 1–11, into `main`) was still open at the end of Day 13, so my
-branch wasn't synced either. Both happened on Day 14 (see `Day 14/pavan.md`).
+branch wasn't synced either. Both happened on 27 Dec: Shankar merged Days 1–11 into `main` through a fresh pull
+request that replaced #2, and I merged `pavan-sync` the same day.
 
 My Day 12 log is corrected in the same way: it said I had merged the pull request on Day 12, which wasn't true.
 

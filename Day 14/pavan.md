@@ -1,26 +1,15 @@
 # Day 14 (Thu 24 Dec 2026): Pavan
 
 **Role:** team lead, governing equations and PINN
-**Today:** end of Week 2: get my branch in step with `main`, set my Day 13 log straight, and write down exactly how
-the training comparison should be run
+**Today:** end of Week 2: set my Day 13 log straight, and write down exactly how the training comparison should be
+run
 
-## Syncing with main
-
-Shankar merged pull request #2 into `main` today, so `main` holds everyone's Days 1–11.
-
-My branch couldn't be synced on the website. One of my uploads had changed the top-level copy of `deepxde_plate.py`,
-which `main` had moved into `src/pinn/`, and GitHub's editor can't resolve that kind of conflict. Shankar prepared a
-branch, `pavan-sync`, that does it:
-
-- deletes the stray top-level copy
-- keeps my Day 12 version in `src/pinn/`
-
-I checked it and merged it into my branch with a pull request. My branch's top level is clean now.
+_First committed on Fri 25 Dec (they didn't reach GitHub on the 24th); corrected on Sun 27 Dec._
 
 ## My Day 13 log
 
-It said I had merged pull request #2 and synced my branch on Day 13. Neither had happened, so I corrected it: both
-happened on Day 14.
+It said I had merged pull request #2 and synced my branch on Day 13. Neither had happened, so I corrected it. Both
+happened on 27 Dec.
 
 ## Training runbook
 
@@ -48,5 +37,4 @@ One run per variant is one sample, so it suggests a second seed before ranking t
 
 ## In my own words
 
-_(Write this yourself: why a second seed matters before saying one variant is better, and what you checked in the
-`pavan-sync` pull request before merging it.)_
+_(Write this yourself: why a second seed matters before saying one variant is better.)_

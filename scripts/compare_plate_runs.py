@@ -26,7 +26,7 @@ from pathlib import Path
 from src.physics.config import load_config
 from src.pinn import evaluation
 from src.pinn.problems import PlatePartial2D, Sizes
-from src.pinn.train import TrainConfig, train
+from src.pinn.train import TrainConfig, train, pick_device
 
 VARIANTS = ("band", "depth", "deepxde")
 LEGACY_KEYS = ("rmse_K", "warmed_rmse_K", "final_max_abs_K", "max_abs_K")
@@ -45,14 +45,16 @@ def score(model, config) -> dict:
     return out
 
 
-def run_ours(focus: str, config: dict, steps: int, seed: int, sizes: Sizes, width: int, depth: int) -> dict:
+def run_ours(focus: str, config: dict, steps: int, seed: int, sizes: Sizes, width: int, depth: int,
+             device: str | None = None) -> dict:
     has_focus = "focus" in inspect.signature(PlatePartial2D.__init__).parameters
     if focus != "band" and not has_focus:
         return {"variant": focus, "skipped": "problems.py has no focus option yet (Ritika, Day 11-12)"}
     problem = PlatePartial2D(config, sizes, focus=focus) if has_focus else PlatePartial2D(config, sizes)
     result = train(problem, TrainConfig(adam_steps=steps, seed=seed, log_every=max(1, steps // 20),
-                                        width=width, depth=depth))
+                                        width=width, depth=depth, device=device))
     return {"variant": focus, "steps": steps, "seed": seed, "train_seconds": result.seconds,
+            "device": str(pick_device(device)),
             "final_loss": result.history[-1]["total"] if result.history else None,
             **score(result.model, config), "history": result.history}
 
@@ -86,7 +88,7 @@ def table(rows: list) -> str:
 
 
 def compare(variants=VARIANTS, steps=6000, seed=2026, out_dir=Path("results/day12"), pde=3000, boundary=600,
-            width=64, depth=4) -> list:
+            width=64, depth=4, device=None) -> list:
     config = load_config()
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -97,7 +99,7 @@ def compare(variants=VARIANTS, steps=6000, seed=2026, out_dir=Path("results/day1
         if v == "deepxde":
             row = run_deepxde(config, steps, seed, out_dir)
         else:
-            row = run_ours(v, config, steps, seed, Sizes(pde=pde, boundary=boundary), width, depth)
+            row = run_ours(v, config, steps, seed, Sizes(pde=pde, boundary=boundary), width, depth, device)
         row["status"] = "smoke" if steps < 1000 else "training run; review before reporting"
         (out_dir / f"{v}.json").write_text(json.dumps(row, indent=2, default=float), encoding="utf-8")
         rows.append({k: val for k, val in row.items() if k != "history"})
@@ -113,11 +115,14 @@ def main():
     p.add_argument("--seed", type=int, default=2026)
     p.add_argument("--output", type=Path, default=Path("results/day12"))
     p.add_argument("--smoke", action="store_true", help="30 steps each, to check everything runs")
+    p.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto",
+                   help="auto: the GPU if PyTorch sees one, otherwise the CPU (our own PINN only, not DeepXDE)")
     a = p.parse_args()
     steps = 30 if a.smoke else a.steps
     if steps < 1:
         p.error("--steps must be positive")
-    rows = compare(tuple(v.strip() for v in a.variants.split(",") if v.strip()), steps, a.seed, a.output)
+    rows = compare(tuple(v.strip() for v in a.variants.split(",") if v.strip()), steps, a.seed, a.output,
+                   device=None if a.device == "auto" else a.device)
     print(table(rows))
 
 

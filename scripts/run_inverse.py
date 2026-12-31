@@ -14,7 +14,7 @@ from pathlib import Path
 
 from src.physics.config import load_config
 from src.pinn.inverse import estimate_alpha, load_readings, readings_to_data
-from src.pinn.train import TrainConfig
+from src.pinn.train import TrainConfig, pick_device
 
 SMOKE_STEPS = 30
 
@@ -28,14 +28,17 @@ def main():
     p.add_argument("--focus", choices=("band", "depth"), default="band")
     p.add_argument("--smoke", action="store_true", help=f"{SMOKE_STEPS} steps, to check everything runs")
     p.add_argument("--output", type=Path, default=Path("results/inverse"))
+    p.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto", help="auto: the GPU if PyTorch sees one")
     a = p.parse_args()
     config = load_config()
     data = readings_to_data(load_readings(a.readings), config)
     steps = SMOKE_STEPS if a.smoke else a.steps
-    cfg = TrainConfig(adam_steps=steps, seed=a.seed, log_every=max(1, steps // 30))
+    cfg = TrainConfig(adam_steps=steps, seed=a.seed, log_every=max(1, steps // 30),
+                      device=None if a.device == "auto" else a.device)
     out = estimate_alpha(config, data, cfg, alpha_factor=a.alpha_factor, focus=a.focus)
     out.pop("model")
     out["status"] = "smoke" if a.smoke else "trained"
+    out["device"] = str(pick_device(cfg.device))
     out["readings_file"] = str(a.readings)
     a.output.mkdir(parents=True, exist_ok=True)
     name = f"inverse_plate_{'smoke' if a.smoke else f'seed{a.seed}'}.json"

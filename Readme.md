@@ -60,22 +60,37 @@ The heated edge rises from 300 K to 800 K over 1 s and then holds; the far edge 
 
 Details: `docs/governing_equations.md`, `docs/boundary_conditions.md`, `docs/conventions.md`.
 
-## Where things stand (end of Week 2)
+## Where things stand (31 Dec 2026)
 
-- **On `main`** (merged 27 Dec): everyone's Days 1–11. Days 12–14 are on the four branches and come
-  into `main` with the next integration pull request.
-- Reference solver validated:
+- **On `main`:** Days 1–11 of all four branches (pull request #4, 27 Dec), plus Days 12–21 of every branch that was
+  ready on 31 Dec (the integration pull request of 31 Dec). Work still on a branch comes in with the final
+  integration on 3 Jan.
+- **Reference solver validated:**
   - the rod converges at second order
   - for the partly heated plate, the edges of the heated band need a finer, aligned grid (`Day 11/babur.md`)
   - errors are scored separately near and away from the band ends (`Day 12/babur.md`)
-- PINN training loop, evaluation, DeepXDE version, a three-way plate comparison script and the training-point audits
-  are in place and tested
+- **PINN in place and tested:** the training loop, the evaluation, a DeepXDE version, a three-way plate comparison
+  and the training-point audits. The training scripts take `--device` (the GPU when PyTorch sees one), and
+  `scripts/timing_run.py` measures how long the full runs will take.
+- **Week 3, the inverse problem:**
+  - a synthetic sensor layout (Ritika)
+  - readings from the reference on a 0.25 mm grid (Babur)
+  - code that estimates α from them (Pavan)
+
+  The readings are synthetic, not measurements.
+- **What-if reference** (Babur, Day 21): `POST /reference/simulate` solves the reference again with user parameters,
+  for the dashboard's settings panel.
+- **Dashboard:**
+  - an app shell with a live API status and an Overview page
+  - the blade, the training points, the plate with the sensors, and the stored runs
+  - the fallback to static data when the API is off
+
+  To show it in a review, follow `docs/mid_review_demo.md`.
 - **Training runs are still to do**, so no PINN accuracy numbers are claimed yet. When there are results,
   `scripts/submit_runs.py` stores them through the API and the dashboard's Runs view lists them.
-- Frontend, API and database work together: four dashboard views, reference data and stored runs from the API,
-  SQLite behind it. To show it in a review, follow `docs/mid_review_demo.md`.
-- Material question measured, not decided: INCONEL 718's conductivity rises by a factor of 1.69 over 300–800 K
-  (SMC-045 Table 5). See `docs/conductivity_vs_temperature.md` (Ritika, Day 13).
+- **Material question measured, not decided:** INCONEL 718's conductivity rises by a factor of 1.69 over 300–800 K
+  (SMC-045 Table 5, Ritika's Day 13 work).
+- **Plan to 4 Jan:** the team plan doc, *AeroTwin: plan to completion*.
 
 Known simplifications:
 

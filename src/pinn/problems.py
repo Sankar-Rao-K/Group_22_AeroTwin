@@ -54,7 +54,7 @@ class Problem:
     def _times(self, n, rng):
         # half uniform, half packed into the first 2 s where the ramp and steep fronts are
         return np.concatenate((rng.uniform(0, self.duration, n - n // 2),
-                               rng.uniform(0, 1, n // 2) ** 2 * 2.0 * self.ramp_s))
+                               rng.uniform(0, 1, n // 2) ** 2 * min(self.duration, 2.0 * self.ramp_s)))
 
 
 class Rod1D(Problem):
@@ -139,7 +139,7 @@ class Blade3D(Problem):
         self.spec = spec
         self.chord, self.span = float(spec["chord"]), float(spec["span"])
         # blade_spec.json gives the profile code ("NACA 0012"), not a thickness ratio
-        self.half_t = 0.5 * parse_code(spec["profile"]) * self.chord
+        self.half_t = 0.501 * parse_code(spec["profile"]) * self.chord  # conservative envelope of the NACA curve
         self.hot_x = float(config["boundaries"]["blade"]["hot_x_over_chord"]) * self.chord
 
     @property

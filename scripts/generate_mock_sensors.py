@@ -116,12 +116,12 @@ def main() -> None:
             write_csv(csv_path, obs)
             manifest.append(
                 {
-                    "file": str(csv_path.relative_to(REPO_ROOT)),
+                    "file": csv_path.relative_to(REPO_ROOT).as_posix(),
                     "layout": layout_name,
                     "n_sensors": int(coords.shape[0]),
                     "noise_level": nl,
                     "seed": seed,
-                    "source": str(ref_csv.relative_to(REPO_ROOT)),
+                    "source": ref_csv.relative_to(REPO_ROOT).as_posix(),
                     "time_s": chosen_t,
                 }
             )

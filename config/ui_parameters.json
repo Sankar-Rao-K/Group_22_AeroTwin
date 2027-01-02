@@ -1,0 +1,49 @@
+{
+  "status": "proposed by Ritika on 31 Dec 2026, for the dashboard's settings panel",
+  "note": "What the settings panel offers for each parameter. The default is the project value. ui_min and ui_max are the slider range: a modelling choice for exploring, stated in ui_range_basis. sourced_range is what a source actually gives, where it gives one. Every ui range lies inside the reference API's solver safety limits (api/what_if.py).",
+  "parameters": {
+    "thermal_conductivity": {
+      "label": "Thermal conductivity k", "unit": "W/(m K)", "step": 0.1,
+      "default": 11.4, "default_source": "SMC-045 at 21 C (config/material_config.json)",
+      "ui_min": 5.0, "ui_max": 30.0,
+      "ui_range_basis": "modelling choice: covers the SMC-045 Table 5 values, with room to explore below them",
+      "sourced_range": [11.39, 28.70],
+      "sourced_range_basis": "SMC-045 Table 5, column 2, 70-2000 F (config/smc045_conductivity.json), times 0.1442279"
+    },
+    "density": {
+      "label": "Density rho", "unit": "kg/m^3", "step": 10,
+      "default": 8190, "default_source": "SMC-045 at 21 C (config/material_config.json)",
+      "ui_min": 7500, "ui_max": 9000,
+      "ui_range_basis": "modelling choice: about 8 % either side, for exploring; SMC-045 gives only the room-temperature value",
+      "sourced_range": null
+    },
+    "specific_heat_capacity": {
+      "label": "Specific heat c_p", "unit": "J/(kg K)", "step": 5,
+      "default": 435, "default_source": "SMC-045 at 21 C (config/material_config.json)",
+      "ui_min": 350, "ui_max": 700,
+      "ui_range_basis": "modelling choice; SMC-045 Table 5 gives no specific heat against temperature, only 435 J/(kg K) at 21 C",
+      "sourced_range": null
+    },
+    "hot_boundary_temperature": {
+      "label": "Hot edge temperature", "unit": "K", "step": 10,
+      "default": 800, "default_source": "project set-up (config/material_config.json), itself a modelling choice",
+      "ui_min": 400, "ui_max": 1200,
+      "ui_range_basis": "modelling choice: the heated-edge temperature is a scenario setting, not a material property",
+      "sourced_range": null
+    },
+    "heating_ramp_seconds": {
+      "label": "Heating ramp", "unit": "s", "step": 0.1,
+      "default": 1.0, "default_source": "project set-up (config/material_config.json), a modelling choice",
+      "ui_min": 0.1, "ui_max": 5.0,
+      "ui_range_basis": "modelling choice: shorter is closer to a sudden jump, longer is gentler",
+      "sourced_range": null
+    },
+    "duration": {
+      "label": "Run length", "unit": "s", "step": 1,
+      "default": 10.0, "default_source": "project set-up (config/material_config.json), a modelling choice",
+      "ui_min": 2.0, "ui_max": 30.0,
+      "ui_range_basis": "modelling choice: long enough to see heat reach the deeper sensors, short enough to solve in about a second",
+      "sourced_range": null
+    }
+  }
+}
